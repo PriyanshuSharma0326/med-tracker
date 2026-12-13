@@ -121,7 +121,7 @@ export default function ExpenseEditor({ entity, date, medicineId = '', close }) 
                                         key={line.id}
                                         className="grid gap-2.5 p-[15px] border border-line bg-subtle rounded-[11px] item-editor"
                                     >
-                                        <div className="flex items-center gap-2 row">
+                                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 [&_.dropdown-trigger]:h-10">
                                             <Field label="Medicine">
                                                 <Dropdown
                                                     value={line.medicineId}
@@ -138,7 +138,7 @@ export default function ExpenseEditor({ entity, date, medicineId = '', close }) 
                                             </Field>
                                             <button
                                                 type="button"
-                                                className="mt-[19px] icon-button"
+                                                className="icon-button size-10"
                                                 aria-label={'Remove purchase line ' + (index + 1)}
                                                 onClick={() =>
                                                     setLines(lines.filter((row) => row.id !== line.id))

@@ -1,8 +1,20 @@
 import { localDate, daysBetween } from './dates.js';
 
 export const slots = ['morning', 'afternoon', 'evening'];
+export const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export const forms = ['Tablet', 'Capsule', 'Sachet', 'Drop', 'mL', 'Puff', 'Unit'];
-export const colors = ['sage', 'peach', 'lilac', 'sky', 'rose', 'marigold', 'teal', 'indigo', 'cocoa', 'slate'];
+export const colors = [
+    'sage',
+    'peach',
+    'lilac',
+    'sky',
+    'rose',
+    'marigold',
+    'teal',
+    'indigo',
+    'cocoa',
+    'slate',
+];
 export const uid = () => crypto.randomUUID();
 
 export function doseStep(form) {

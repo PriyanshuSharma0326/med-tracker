@@ -91,10 +91,12 @@ const tourPages = [
 
 export default function SharedLayout() {
     const [menu, setMenu] = useState(false);
-    const { state, open } = useTracker();
+    const { state, open, dialog } = useTracker();
+    const location = useLocation();
+    if (dialog?.type === 'profile' && dialog.welcome) return null;
+
     const profile = state.profile;
     const bmi = calculateBmi(profile?.heightCm, profile?.weightKg);
-    const location = useLocation();
     const page = pages.find(({ path }) => matchPath(path, location.pathname));
     const upcoming = state.visits.filter((v) => !v.done && v.date >= dateKey()).length;
     if (state.introduction === 'bmi' && profile) return <BmiReveal profile={profile} />;

@@ -1,7 +1,8 @@
 import DateField from '../components/date-field';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Hospital, Pencil, Pill, Plus } from 'lucide-react';
+import { Hospital, Pencil, Pill, Plus, Wallet } from 'lucide-react';
+import SummaryBanner from '../components/summary-banner';
 import { useTracker } from '../context/tracker-context';
 import { dateKey, formatDate, validDate } from '../lib/dates';
 import { expenseCategory, money, periodRange, shiftPeriod, spendingReport } from '../lib/expenses';
@@ -107,11 +108,26 @@ export default function Expenses() {
             {report ? (
                 <>
                     <div
-                        className="grid grid-cols-[1.2fr_1fr] gap-4.5 stack-charts:grid-cols-1 stack-charts:gap-[13px]"
+                        className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4.5 stack-charts:grid-cols-1 stack-charts:gap-[13px]"
                         key={range.start + range.end}
                     >
-                        <Trend report={report} />
+                        <SummaryBanner
+                            icon={Wallet}
+                            label="Total spending"
+                            title={money(report.total)}
+                            image="/expenses-banner.webp"
+                        >
+                            <p className="text-xs text-white/85">
+                                {report.rows.length} {report.rows.length === 1 ? 'expense' : 'expenses'} ·{' '}
+                                {period === 'Custom'
+                                    ? formatDate(range.start) + ' – ' + formatDate(range.end)
+                                    : periodLabel}
+                            </p>
+                        </SummaryBanner>
                         <Breakdown report={report} />
+                        <div className="col-span-full min-w-0">
+                            <Trend report={report} />
+                        </div>
                     </div>
                     <div className="flex items-center justify-between gap-2 mt-6.5 mx-0 mb-[15px] schedule-heading">
                         <div className="flex items-center gap-[9px] panel-title">

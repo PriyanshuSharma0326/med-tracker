@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Check, ClipboardList, Download, Pencil, Plus, Search } from 'lucide-react';
+import { CalendarDays, Check, ClipboardList, Download, Eye, Pencil, Plus, Search } from 'lucide-react';
 import { useTracker } from '../context/tracker-context';
 import { Empty, MedicineIcon, PageHeading } from '../components/ui';
 import { dateKey, formatDate, formatTime } from '../lib/dates';
@@ -41,7 +41,7 @@ export function Medicines() {
                         key={m.id}
                         className="hover:bg-subtle flex items-center gap-3 text-left p-[17px] card library-item"
                     >
-                        <MedicineIcon color={m.color} />
+                        <MedicineIcon color={m.color} form={m.form} />
                         <div>
                             <strong>{m.name}</strong>
                             <p>{[m.strength, m.form].filter(Boolean).join(' · ')}</p>
@@ -118,10 +118,20 @@ export function Prescriptions() {
                                 {courseDays(p)} days · {new Set(p.items.map((item) => item.medicineId)).size}{' '}
                                 medicines
                             </p>
-                            <button className="text-button" onClick={() => open({ type: 'plan', entity: p })}>
-                                <Pencil size={14} />
-                                Edit prescription
-                            </button>
+                            <div className="flex flex-wrap items-center gap-3 actions">
+                                <button
+                                    className="text-button"
+                                    onClick={() => open({ type: 'view-plan', entity: p })}
+                                >
+                                    <Eye size={14} /> View prescription
+                                </button>
+                                <button
+                                    className="text-button"
+                                    onClick={() => open({ type: 'plan', entity: p })}
+                                >
+                                    <Pencil size={14} /> Edit prescription
+                                </button>
+                            </div>
                         </article>
                     ))}
             </div>
@@ -171,6 +181,12 @@ export function Visits() {
                                     : 'on visit day'}
                             </p>
                             <div className="flex items-center flex-wrap gap-3 actions">
+                                <button
+                                    className="text-button"
+                                    onClick={() => open({ type: 'view-visit', entity: v })}
+                                >
+                                    <Eye size={14} /> View visit
+                                </button>
                                 <button
                                     className="text-button"
                                     onClick={() => open({ type: 'visit', entity: v })}

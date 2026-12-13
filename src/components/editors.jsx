@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Bell, ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { useTracker } from '../context/tracker-context';
 import { daysBetween, offsetDay, validDate } from '../lib/dates';
-import { changesRecordedDoses, doseStep, validQuantity, newItem, slots, uid } from '../lib/tracker';
+import { changesRecordedDoses, doseStep, validQuantity, newItem, slots, uid, weekdays } from '../lib/tracker';
 import { Modal } from './ui';
 
 import Dropdown from './dropdown';
@@ -11,6 +11,7 @@ import EditorFooter, { useDeleteEntry } from './editor-footer';
 import TimeField from './time-field';
 import MedicineForm, { Field } from './medicine-form';
 import ProfileEditor from './profile';
+import { PrescriptionDetails, VisitDetails } from './care-details';
 
 function useSave(collection) {
     const { close, update, toast } = useTracker();
@@ -114,7 +115,7 @@ function ItemEditor({ item, medicines, change, remove, plan }) {
     const medicine = medicines.find((m) => m.id === item.medicineId);
     return (
         <div className="grid gap-2.5 p-[15px] border border-line bg-subtle rounded-[11px] item-editor">
-            <div className="flex items-center gap-2 row">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 [&_.dropdown-trigger]:h-10">
                 <Field label="Medicine">
                     <Dropdown
                         value={item.medicineId}
@@ -127,7 +128,7 @@ function ItemEditor({ item, medicines, change, remove, plan }) {
                     />
                 </Field>
                 <button
-                    className="mt-[19px] icon-button"
+                    className="icon-button size-10"
                     aria-label="Remove medicine from prescription"
                     type="button"
                     onClick={remove}
@@ -172,15 +173,7 @@ function ItemEditor({ item, medicines, change, remove, plan }) {
                             onChange={(weekday) => change({ weekday })}
                             options={[
                                 { value: null, label: 'Every day' },
-                                ...[
-                                    'Sunday',
-                                    'Monday',
-                                    'Tuesday',
-                                    'Wednesday',
-                                    'Thursday',
-                                    'Friday',
-                                    'Saturday',
-                                ].map((day, index) => ({ value: index, label: 'Every ' + day })),
+                                ...weekdays.map((day, index) => ({ value: index, label: 'Every ' + day })),
                             ]}
                         />
                     </Field>
@@ -382,6 +375,8 @@ function PlanEditor({ entity }) {
 
 export default function Editors() {
     const { dialog } = useTracker();
+    if (dialog?.type === 'view-plan') return <PrescriptionDetails plan={dialog.entity} />;
+    if (dialog?.type === 'view-visit') return <VisitDetails visit={dialog.entity} />;
     if (dialog?.type === 'profile') return <ProfileEditor welcome={dialog.welcome} />;
     if (dialog?.type === 'medicine') return <MedicineEditor entity={dialog.entity} />;
     if (dialog?.type === 'plan') return <PlanEditor entity={dialog.entity} />;

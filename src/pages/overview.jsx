@@ -16,6 +16,7 @@ import { dateKey, daysBetween, formatDate, formatTime, offsetDay } from '../lib/
 import { quantityLabel, scheduleFor, slots } from '../lib/tracker';
 import { Empty, MedicineIcon, PageHeading, slotIcons, Stepper } from '../components/ui';
 import Calendar from '../components/calendar';
+import SummaryBanner from '../components/summary-banner';
 
 const slotBackground = {
     morning: 'bg-[#faf6eb]',
@@ -26,43 +27,39 @@ const slotBackground = {
 function Progress({ total, taken }) {
     const percent = total ? Math.round((100 * taken) / total) : 0;
     return (
-        <section className="relative isolate overflow-hidden rounded-2xl bg-primary text-white min-h-[190px] flex items-center wide-screen:min-h-[215px] phone:min-h-40">
-            <img
-                className="pointer-events-none absolute inset-y-0 right-0 h-full w-[44%] object-cover -z-1 hero-art"
-                src="/medicine-still-life.jpg"
-                alt=""
-            />
-            <div className="pt-6.5 pr-4 pb-6.5 pl-[27px] w-[56%] wide-screen:pl-8.5 compact-layout:pl-5 phone:py-5 progress-copy">
-                <div className="eyebrow">
-                    <Activity size={15} />
-                    Daily progress
-                </div>
-                <h2 className="text-[clamp(22px,2.2vw,36px)] leading-[1.2] mt-[13px] mx-0 mb-[15px] font-[690] tracking-[-0.055em] phone:text-[clamp(20px,4.8vw,29px)]">
+        <SummaryBanner
+            icon={Activity}
+            label="Daily progress"
+            title={
+                <>
                     {taken} <span>of</span> {total} doses taken
-                </h2>
-                <div className="flex items-center gap-3 max-w-[315px] progress-line">
-                    <div
-                        className="h-1.5 rounded-[20px] flex-1 bg-white/25 overflow-hidden"
-                        role="progressbar"
-                        aria-label="Daily dose progress"
-                        aria-valuenow={percent}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                    >
-                        <i className="block h-full bg-highlight" style={{ width: percent + '%' }} />
-                    </div>
-                    <strong className="text-[12px] text-white">{percent}%</strong>
+                </>
+            }
+            image="/medicine-still-life.jpg"
+            imageClassName="object-cover hero-art"
+        >
+            <div className="flex items-center gap-3 max-w-[315px] progress-line">
+                <div
+                    className="h-1.5 rounded-[20px] flex-1 bg-white/25 overflow-hidden"
+                    role="progressbar"
+                    aria-label="Daily dose progress"
+                    aria-valuenow={percent}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                >
+                    <i className="block h-full bg-highlight" style={{ width: percent + '%' }} />
                 </div>
-                <p className="flex items-center gap-2 mt-[13px] text-white/85 text-[12px]">
-                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-highlight" />
-                    {total === 0
-                        ? 'No doses scheduled'
-                        : total === taken
-                          ? 'All doses logged'
-                          : total - taken + ' doses remaining'}
-                </p>
+                <strong className="text-[12px] text-white">{percent}%</strong>
             </div>
-        </section>
+            <p className="flex items-center gap-2 mt-[13px] text-white/85 text-[12px]">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-highlight" />
+                {total === 0
+                    ? 'No doses scheduled'
+                    : total === taken
+                      ? 'All doses logged'
+                      : total - taken + ' doses remaining'}
+            </p>
+        </SummaryBanner>
     );
 }
 
@@ -71,12 +68,12 @@ function Schedule({ doses }) {
     const [filter, setFilter] = useState('all');
     return (
         <section className="mt-[27px] phone:mt-5.5">
-            <div className="flex items-center justify-between gap-2 schedule-heading">
-                <div className="flex items-center gap-[9px] panel-title">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 schedule-heading">
+                <div className="flex items-center gap-[9px] whitespace-nowrap panel-title">
                     <h2>Dose schedule</h2>
                     <span className="count">{doses.length}</span>
                 </div>
-                <div className="flex items-center gap-2 text-[12px] text-muted row">
+                <div className="flex shrink-0 items-center gap-2 whitespace-nowrap text-[12px] text-muted">
                     <DateField
                         aria-label="Schedule date"
                         value={date}
@@ -154,7 +151,7 @@ function Schedule({ doses }) {
                                         (taken ? 'Undo ' : 'Mark taken ') + medicine.name + ', ' + slot
                                     }
                                 >
-                                    <MedicineIcon color={medicine.color} />
+                                    <MedicineIcon color={medicine.color} form={medicine.form} />
                                     <span className="min-w-0 dose-info">
                                         <strong className="font-display block text-[14px] tracking-[-0.025em] font-[780] small-phone:text-[13px]">
                                             {medicine.name}{' '}
@@ -239,7 +236,7 @@ export function FollowUpCard() {
                         </span>
                         <button
                             className="text-button"
-                            onClick={() => open({ type: 'visit', entity: visit })}
+                            onClick={() => open({ type: 'view-visit', entity: visit })}
                         >
                             Details <ArrowRight size={13} />
                         </button>

@@ -1,12 +1,45 @@
 import { useEffect, useRef } from 'react';
-import { X, Pill, Sun, Sunrise, Moon, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+    X,
+    Pill,
+    CircleSlash,
+    Droplet,
+    Beaker,
+    Package,
+    createLucideIcon,
+    Sun,
+    Sunrise,
+    Moon,
+    ChevronLeft,
+    ChevronRight,
+} from 'lucide-react';
 
 export const slotIcons = { morning: Sunrise, afternoon: Sun, evening: Moon };
 
-export function MedicineIcon({ color = 'sage' }) {
+const Sachet = createLucideIcon('Sachet', [
+    ['path', { d: 'M5 3h14l-1 4v10l1 4H5l1-4V7z M6 7h12 M6 17h12', key: 'packet' }],
+]);
+const Inhaler = createLucideIcon('Inhaler', [
+    ['path', { d: 'M7 7V3h7v4 M6 7h9v8l5-1 1 5-8 2H6z M7 10h4', key: 'inhaler' }],
+]);
+const formIcons = {
+    Tablet: CircleSlash,
+    Capsule: Pill,
+    Sachet,
+    Drop: Droplet,
+    mL: Beaker,
+    Puff: Inhaler,
+    Unit: Package,
+};
+
+export function MedicineIcon({ color = 'sage', form }) {
+    const Icon = formIcons[form] || Package;
     return (
-        <span className={'inline-flex items-center justify-center shrink-0 rounded-[10px] w-9 h-9 ' + color}>
-            <Pill size={22} strokeWidth={1.65} />
+        <span
+            aria-hidden="true"
+            className={'inline-flex items-center justify-center shrink-0 rounded-[10px] size-9 ' + color}
+        >
+            <Icon size={22} strokeWidth={1.65} />
         </span>
     );
 }

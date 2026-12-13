@@ -2,7 +2,18 @@ import TimeField from '../components/time-field';
 import AppColorPicker from '../components/app-color-picker';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, Download, HardDrive, Monitor, Moon, Pencil, Sun, Upload } from 'lucide-react';
+import {
+    Bell,
+    Download,
+    HardDrive,
+    Monitor,
+    Moon,
+    Pencil,
+    Smartphone,
+    Sun,
+    Tablet,
+    Upload,
+} from 'lucide-react';
 import { useTracker } from '../context/tracker-context';
 import { Modal, PageHeading } from '../components/ui';
 import { dateKey } from '../lib/dates';
@@ -10,6 +21,16 @@ import { downloadFile, readBackup } from '../lib/storage';
 import { slots } from '../lib/tracker';
 import { ProfileIcon } from '../components/profile';
 import { calculateBmi } from '../lib/profile';
+
+function AutoAppearanceIcon({ size }) {
+    return (
+        <>
+            <Smartphone size={size} aria-hidden="true" className="hidden phone:block" />
+            <Tablet size={size} aria-hidden="true" className="hidden compact-layout:block phone:hidden" />
+            <Monitor size={size} aria-hidden="true" className="compact-layout:hidden" />
+        </>
+    );
+}
 
 export default function Settings() {
     const { state, update, toast, open } = useTracker();
@@ -124,17 +145,19 @@ export default function Settings() {
                 <section className="p-[23px] card form">
                     <h2>Appearance</h2>
                     <div className="flex items-center flex-wrap gap-3 actions">
-                        {Object.entries({ auto: Monitor, light: Sun, dark: Moon }).map(([theme, Icon]) => (
-                            <button
-                                className="secondary capitalize"
-                                key={theme}
-                                aria-pressed={theme === state.theme}
-                                onClick={() => update((s) => ({ ...s, theme }))}
-                            >
-                                <Icon size={16} />
-                                {theme}
-                            </button>
-                        ))}
+                        {Object.entries({ auto: AutoAppearanceIcon, light: Sun, dark: Moon }).map(
+                            ([theme, Icon]) => (
+                                <button
+                                    className="secondary capitalize"
+                                    key={theme}
+                                    aria-pressed={theme === state.theme}
+                                    onClick={() => update((s) => ({ ...s, theme }))}
+                                >
+                                    <Icon size={16} />
+                                    {theme}
+                                </button>
+                            ),
+                        )}
                     </div>
                     <p>Auto follows your device’s light or dark appearance.</p>
                     <AppColorPicker

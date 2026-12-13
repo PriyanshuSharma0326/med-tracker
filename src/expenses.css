@@ -28,9 +28,6 @@
 .expense-chart h2 {
     @apply text-[16px];
 }
-.spend-total {
-    font: 750 clamp(26px, 3vw, 36px)/1.2 var(--font-display);
-}
 .expense-chart p {
     @apply text-[12px] text-muted;
 }

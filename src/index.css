@@ -485,9 +485,6 @@ i.amber {
 .swatch[aria-pressed='true'] {
     @apply outline-2 outline-accent outline-offset-2;
 }
-.item-editor .row > .field {
-    @apply flex-1;
-}
 .item-editor small {
     @apply text-[11px];
 }

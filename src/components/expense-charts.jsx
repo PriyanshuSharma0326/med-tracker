@@ -86,10 +86,6 @@ export function Trend({ report }) {
                 <ChartNoAxesColumn size={18} />
                 <h2>Spending over time</h2>
             </div>
-            <div className="mt-3.5 mx-0 mb-0 tracking-[-0.05em] spend-total">{money(report.total)}</div>
-            <p>
-                {report.rows.length} {report.rows.length === 1 ? 'expense' : 'expenses'} in this period
-            </p>
             <div
                 className="flex gap-0.5 items-stretch h-22 mt-[17px] border-b border-b-line trend-bars"
                 aria-label="Spending by date"
