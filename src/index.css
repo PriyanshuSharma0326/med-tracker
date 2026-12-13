@@ -271,6 +271,10 @@
     --art-position: 52% 59%;
     object-position: var(--art-position);
     mask: url('/medicine-silhouette.svg') var(--art-position) / cover no-repeat;
+    @variant phone {
+        --art-position: center;
+        mask-size: contain;
+    }
 }
 .progress-copy .eyebrow {
     @apply text-highlight text-[10px] gap-2 tracking-[0.14em];

@@ -22,8 +22,8 @@ Open the local URL printed by Vite. A new workspace starts empty. On first launc
 
 ## Journal, expenses, and follow-ups
 
-- **Health journal** records daily pain, balance, energy, side effects, and notes. Search the side-effect list or add your own. Download a text summary for a date range before an appointment.
-- **Expenses** also tracks hospital visits, tests, scans, and miscellaneous hospital spending. The chart, category breakdown, and receipt history share the selected week, month, year, or custom date range.
+- **Health journal** records daily pain, balance, energy, side effects, and notes. In **Care summary**, choose a week, month, year, or custom date range to download an Excel workbook. It opens on the medicine log, with one row per scheduled dose showing medicine, strength, quantity, instructions, prescription, and logging status. Daily check-ins and totals have their own worksheets.
+- **Expenses** also tracks hospital visits, tests, scans, and miscellaneous hospital spending. Select a week, month, year, or custom date range and use **Download expense log** beside **Expense history** to export receipts and their purchase lines together. Each receipt carries its total once, with category and period totals on separate worksheets.
 - **Follow-up visits** stores appointments and reminder lead times. MedTrack checks for dose and visit reminders while the app is running. For a follow-up alert when the app is closed, export the visit’s calendar file and import it into your phone calendar.
 
 ## Build and deploy

@@ -2,8 +2,17 @@ import DateField from './date-field';
 import { useState } from 'react';
 import { Bell, ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { useTracker } from '../context/tracker-context';
-import { daysBetween, offsetDay, validDate } from '../lib/dates';
-import { changesRecordedDoses, doseStep, validQuantity, newItem, slots, uid, weekdays } from '../lib/tracker';
+import { dateKey, daysBetween, offsetDay, validDate } from '../lib/dates';
+import {
+    changesRecordedDoses,
+    doseStep,
+    medicineLabel,
+    validQuantity,
+    newItem,
+    slots,
+    uid,
+    weekdays,
+} from '../lib/tracker';
 import { Modal } from './ui';
 
 import Dropdown from './dropdown';
@@ -122,7 +131,7 @@ function ItemEditor({ item, medicines, change, remove, plan }) {
                         onChange={(medicineId) => change({ medicineId })}
                         options={medicines.map((m) => ({
                             value: m.id,
-                            label: [m.name, m.strength].filter(Boolean).join(' '),
+                            label: medicineLabel(m),
                         }))}
                         placeholder="Select medicine"
                     />
@@ -212,8 +221,10 @@ function PlanEditor({ entity }) {
     const { state, date, close, update } = useTracker();
     const save = useSave('plans');
     const deletion = useDeleteEntry(entity, 'plans', 'prescription', close);
+    const today = dateKey();
+    const start = date > today ? today : date;
     const [plan, setPlan] = useState(
-        () => entity || { id: uid(), name: '', doctor: '', start: date, end: date, items: [newItem('')] },
+        () => entity || { id: uid(), name: '', doctor: '', start, end: start, items: [newItem('')] },
     );
     const [adding, setAdding] = useState(false);
     const [error, setError] = useState('');
@@ -221,6 +232,7 @@ function PlanEditor({ entity }) {
     function submit(e) {
         e.preventDefault();
         if (deletion?.confirming) return;
+        if (plan.start > dateKey()) return setError('Choose today or an earlier prescription start date.');
         if (!plan.items.length || plan.items.some((item) => !slots.some((slot) => item.amounts[slot] > 0))) {
             setError('Add a medicine and at least one positive dose quantity for each medicine.');
             return;
@@ -293,7 +305,7 @@ function PlanEditor({ entity }) {
                         <Field label="Start date">
                             <DateField
                                 required
-                                max="9999-12-31"
+                                max={today}
                                 value={plan.start}
                                 onChange={(start) => {
                                     patch({ start, end: start > plan.end ? start : plan.end });

@@ -1,12 +1,12 @@
 import DateField from '../components/date-field';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Hospital, Pencil, Pill, Plus, Wallet } from 'lucide-react';
+import { Download, Hospital, Pencil, Pill, Plus, Wallet } from 'lucide-react';
 import SummaryBanner from '../components/summary-banner';
 import { useTracker } from '../context/tracker-context';
 import { dateKey, formatDate, validDate } from '../lib/dates';
 import { expenseCategory, money, periodRange, shiftPeriod, spendingReport } from '../lib/expenses';
-import { quantityLabel } from '../lib/tracker';
+import { medicineLabel, quantityLabel } from '../lib/tracker';
 import { Empty, PageHeading, Stepper } from '../components/ui';
 import ExpenseEditor from '../components/expense-editor';
 
@@ -14,13 +14,14 @@ import { Trend, Breakdown } from '../components/expense-charts';
 const shortDate = (key) => formatDate(key, { day: 'numeric', month: 'short' });
 
 export default function Expenses() {
-    const { state, date } = useTracker();
+    const { state, date, toast } = useTracker();
     const [params, setParams] = useSearchParams();
     const purchase = state.medicines.find((m) => m.id === params.get('purchase'));
     const [period, setPeriod] = useState('Month');
     const [anchor, setAnchor] = useState(() => (purchase ? dateKey() : date));
     const [custom, setCustom] = useState(() => periodRange('Month', date));
     const [editor, setEditor] = useState(null);
+    const [exporting, setExporting] = useState(false);
     function closeEditor() {
         setEditor(null);
         if (params.has('purchase'))
@@ -51,6 +52,17 @@ export default function Expenses() {
         if (validDate(next)) setAnchor(next);
     }
     const medicines = new Map(state.medicines.map((m) => [m.id, m]));
+    async function exportLog() {
+        setExporting(true);
+        try {
+            const { downloadExpenseLog } = await import('../lib/spreadsheets');
+            await downloadExpenseLog(report, range, medicines);
+        } catch {
+            toast('Could not download the expense log. Please try again.');
+        } finally {
+            setExporting(false);
+        }
+    }
     return (
         <>
             <PageHeading title="Expenses" description="Your medicine purchases and hospital spending.">
@@ -129,11 +141,15 @@ export default function Expenses() {
                             <Trend report={report} />
                         </div>
                     </div>
-                    <div className="flex items-center justify-between gap-2 mt-6.5 mx-0 mb-[15px] schedule-heading">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-6.5 mx-0 mb-[15px] schedule-heading">
                         <div className="flex items-center gap-[9px] panel-title">
                             <h2>Expense history</h2>
                             <span className="count">{report.rows.length}</span>
                         </div>
+                        <button type="button" className="secondary" disabled={exporting} onClick={exportLog}>
+                            <Download size={15} />
+                            {exporting ? 'Preparing spreadsheet…' : 'Download expense log (.xlsx)'}
+                        </button>
                     </div>
                     {report.rows.length ? (
                         <section className="overflow-hidden card">
@@ -167,8 +183,8 @@ export default function Expenses() {
                                         </small>
                                         {expense.items.map((item, i) => (
                                             <small className="text-[12px]" key={i}>
-                                                {medicines.get(item.medicineId).name}{' '}
-                                                {medicines.get(item.medicineId).strength} · {item.packets} ×{' '}
+                                                {medicineLabel(medicines.get(item.medicineId))} ·{' '}
+                                                {item.packets} ×{' '}
                                                 {quantityLabel(
                                                     item.perPacket,
                                                     medicines.get(item.medicineId).form,

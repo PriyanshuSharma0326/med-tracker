@@ -44,9 +44,21 @@ export function MedicineIcon({ color = 'sage', form }) {
     );
 }
 
-export function PageHeading({ title, description, children }) {
+export function DoseInstruction({ note }) {
+    const text = note?.trim();
+    if (!text) return null;
     return (
-        <div className="flex items-center justify-between gap-4 mb-6.5 phone:items-start phone:gap-2.5 phone:mb-4.5 small-phone:flex-wrap page-heading">
+        <span className="mt-0.5 block whitespace-pre-line wrap-anywhere text-[0.9em] text-accent">
+            {text.startsWith('(') && text.endsWith(')') ? text : `(${text})`}
+        </span>
+    );
+}
+
+export function PageHeading({ title, description, children, className = '' }) {
+    return (
+        <div
+            className={`flex items-center justify-between gap-4 mb-6.5 phone:items-start phone:gap-2.5 phone:mb-4.5 small-phone:flex-wrap page-heading ${className}`}
+        >
             <div>
                 <h1>{title}</h1>
                 <p>{description}</p>
@@ -59,10 +71,10 @@ export function PageHeading({ title, description, children }) {
 export function Stepper({ previous, next, label }) {
     return (
         <div className="flex items-center gap-1 stepper">
-            <button aria-label={'Previous ' + label} onClick={previous}>
+            <button type="button" aria-label={'Previous ' + label} onClick={previous}>
                 <ChevronLeft size={16} />
             </button>
-            <button aria-label={'Next ' + label} onClick={next}>
+            <button type="button" aria-label={'Next ' + label} onClick={next}>
                 <ChevronRight size={16} />
             </button>
         </div>

@@ -13,8 +13,8 @@ import {
 } from 'lucide-react';
 import { useTracker } from '../context/tracker-context';
 import { dateKey, daysBetween, formatDate, formatTime, offsetDay } from '../lib/dates';
-import { quantityLabel, scheduleFor, slots } from '../lib/tracker';
-import { Empty, MedicineIcon, PageHeading, slotIcons, Stepper } from '../components/ui';
+import { medicineLabel, quantityLabel, scheduleFor, slots } from '../lib/tracker';
+import { DoseInstruction, Empty, MedicineIcon, PageHeading, slotIcons, Stepper } from '../components/ui';
 import Calendar from '../components/calendar';
 import SummaryBanner from '../components/summary-banner';
 
@@ -32,11 +32,11 @@ function Progress({ total, taken }) {
             label="Daily progress"
             title={
                 <>
-                    {taken} <span>of</span> {total} doses taken
+                    {taken} <span>of</span> {quantityLabel(total, 'dose')} taken
                 </>
             }
             image="/medicine-still-life.jpg"
-            imageClassName="object-cover hero-art"
+            imageClassName="object-cover phone:object-contain phone:w-[70%] phone:translate-x-[18%] hero-art"
         >
             <div className="flex items-center gap-3 max-w-[315px] progress-line">
                 <div
@@ -57,7 +57,7 @@ function Progress({ total, taken }) {
                     ? 'No doses scheduled'
                     : total === taken
                       ? 'All doses logged'
-                      : total - taken + ' doses remaining'}
+                      : quantityLabel(total - taken, 'dose') + ' remaining'}
             </p>
         </SummaryBanner>
     );
@@ -66,6 +66,7 @@ function Progress({ total, taken }) {
 function Schedule({ doses }) {
     const { state, date, setDate, mark, open } = useTracker();
     const [filter, setFilter] = useState('all');
+    const future = date > dateKey();
     return (
         <section className="mt-[27px] phone:mt-5.5">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 schedule-heading">
@@ -97,6 +98,9 @@ function Schedule({ doses }) {
                     </button>
                 ))}
             </div>
+            {future && doses.length > 0 && (
+                <p className="mb-3 text-sm">You can log these doses on their scheduled date.</p>
+            )}
             {slots
                 .filter((slot) => filter === 'all' || slot === filter)
                 .map((slot) => {
@@ -120,12 +124,12 @@ function Schedule({ doses }) {
                                     <div className="flex gap-1.5 items-center text-[11px] mt-px text-[#726e5d]">
                                         {formatTime(state.reminders[slot])}
                                         <span>·</span>
-                                        {rows.length} doses
+                                        {quantityLabel(rows.length, 'dose')}
                                     </div>
                                 </div>
                                 <button
                                     className="flex items-center gap-1.5 ml-auto text-[#615e50] font-[610] text-[11px] py-[5px] px-2 rounded-md border border-[#dedbcf] bg-[#ffffff70]"
-                                    disabled={!available.length}
+                                    disabled={future || !available.length}
                                     onClick={() =>
                                         mark(
                                             available.map((row) => row.key),
@@ -144,30 +148,25 @@ function Schedule({ doses }) {
                                         (taken ? ' taken' : '')
                                     }
                                     key={key}
-                                    disabled={!validDose && !taken}
+                                    disabled={future || (!validDose && !taken)}
                                     onClick={() => mark([key], !taken)}
                                     aria-pressed={!!taken}
                                     aria-label={
-                                        (taken ? 'Undo ' : 'Mark taken ') + medicine.name + ', ' + slot
+                                        (taken ? 'Undo ' : 'Mark taken ') +
+                                        medicineLabel(medicine) +
+                                        ', ' +
+                                        slot
                                     }
                                 >
                                     <MedicineIcon color={medicine.color} form={medicine.form} />
                                     <span className="min-w-0 dose-info">
                                         <strong className="font-display block text-[14px] tracking-[-0.025em] font-[780] small-phone:text-[13px]">
-                                            {medicine.name}{' '}
-                                            <small className="font-sans font-medium text-[12px] ml-1">
-                                                {medicine.strength}
-                                            </small>
+                                            {medicineLabel(medicine)}
                                         </strong>
                                         <span className="block text-muted text-[12px] mt-[3px]">
                                             {quantityLabel(quantity, medicine.form)}
                                             {!validDose && ' · Review the dose quantity in Prescriptions'}
-                                            {note && (
-                                                <>
-                                                    <b className="my-0 mx-1.5 font-normal">·</b>
-                                                    {note}
-                                                </>
-                                            )}
+                                            <DoseInstruction note={note} />
                                         </span>
                                     </span>
                                     <span
@@ -222,7 +221,7 @@ export function FollowUpCard() {
                             </span>
                             <b>{Number(visit.date.slice(-2))}</b>
                         </div>
-                        <div>
+                        <div className="min-w-0 wrap-anywhere">
                             <strong className="font-display text-[13px] font-[750]">{visit.title}</strong>
                             <p className="text-[11px] text-muted">{visit.doctor}</p>
                         </div>
@@ -263,6 +262,7 @@ export default function Overview() {
     return (
         <>
             <PageHeading
+                className="mobile-nav:flex-col mobile-nav:items-start"
                 title="Daily overview"
                 description={formatDate(date, {
                     weekday: 'long',

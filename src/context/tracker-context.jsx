@@ -94,6 +94,7 @@ export function TrackerProvider({ children }) {
     }, [state, update, toast]);
 
     function mark(keys, taken) {
+        if (date > dateKey()) return toast('You can log doses on or after their scheduled date.');
         const time = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
         update((current) => {
             const marks = { ...current.doses[date] };

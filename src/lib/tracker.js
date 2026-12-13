@@ -17,6 +17,20 @@ export const colors = [
 ];
 export const uid = () => crypto.randomUUID();
 
+export function medicineLabel({ name, strength }) {
+    const dose = strength?.trim().replace(/(\d)\s+(?=(?:mg|g|mcg|[µμ]g|iu|ml|mmol|meq)\b|%)/gi, '$1');
+    if (!dose) return name;
+
+    // Older names can include the same strength already, as in "Medrol 16".
+    const suffix = name.trim().match(/^(.+?)\s+\(?(\d[\d.,]*)(?:\s*([a-zµμ%]+))?\)?$/i);
+    const matchesDose =
+        suffix &&
+        (suffix[3]
+            ? (suffix[2] + suffix[3]).toLowerCase() === dose.toLowerCase()
+            : suffix[2] === dose.match(/^[\d.,]+(?=[a-zµμ%]+$)/i)?.[0]);
+    return `${matchesDose ? suffix[1] : name.trim()} (${dose})`;
+}
+
 export function doseStep(form) {
     if (form === 'Tablet') return 0.5;
     if (form === 'Capsule') return 1;
@@ -44,6 +58,8 @@ export function scheduleFor(state, date) {
                 const key = [plan.id, item.id, slot].join('/');
                 doses.push({
                     key,
+                    plan,
+                    item,
                     slot,
                     medicine,
                     quantity: item.amounts[slot],

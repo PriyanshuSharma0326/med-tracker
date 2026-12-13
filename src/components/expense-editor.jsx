@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useTracker } from '../context/tracker-context';
 import { hospitalTypes, validExpense } from '../lib/expenses';
-import { quantityLabel, uid } from '../lib/tracker';
+import { dateKey } from '../lib/dates';
+import { medicineLabel, quantityLabel, uid } from '../lib/tracker';
 import { Modal } from './ui';
 import Dropdown from './dropdown';
 import EditorFooter, { useDeleteEntry } from './editor-footer';
@@ -13,7 +14,10 @@ const newLine = (medicineId) => ({ id: uid(), medicineId, packets: 1, perPacket:
 
 export default function ExpenseEditor({ entity, date, medicineId = '', close }) {
     const { state, update, toast } = useTracker();
-    const [expense, setExpense] = useState(() => entity || { id: uid(), date, kind: 'medicine', note: '' });
+    const today = dateKey();
+    const [expense, setExpense] = useState(
+        () => entity || { id: uid(), date: date > today ? today : date, kind: 'medicine', note: '' },
+    );
     const [amount, setAmount] = useState(entity ? String(entity.amount / 100) : '');
     const [subtype, setSubtype] = useState(entity?.subtype || 'Visit');
     const [lines, setLines] = useState(() =>
@@ -25,7 +29,7 @@ export default function ExpenseEditor({ entity, date, medicineId = '', close }) 
     const isPurchase = expense.kind === 'medicine';
     const medicineOptions = state.medicines.map((m) => ({
         value: m.id,
-        label: [m.name, m.strength].filter(Boolean).join(' '),
+        label: medicineLabel(m),
     }));
     function patch(changes) {
         setExpense((previous) => ({ ...previous, ...changes }));
@@ -37,6 +41,7 @@ export default function ExpenseEditor({ entity, date, medicineId = '', close }) 
     function save(event) {
         event.preventDefault();
         if (deletion?.confirming) return;
+        if (expense.date > dateKey()) return setError('Choose today or an earlier expense date.');
         const items = isPurchase
             ? lines.map((line) => ({
                   medicineId: line.medicineId,
@@ -98,7 +103,7 @@ export default function ExpenseEditor({ entity, date, medicineId = '', close }) 
                         <Field label="Expense date">
                             <DateField
                                 min="0001-01-01"
-                                max="9999-12-31"
+                                max={today}
                                 required
                                 value={expense.date}
                                 onChange={(date) => patch({ date })}

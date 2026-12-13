@@ -4,7 +4,7 @@ import { CalendarDays, Check, ClipboardList, Download, Eye, Pencil, Plus, Search
 import { useTracker } from '../context/tracker-context';
 import { Empty, MedicineIcon, PageHeading } from '../components/ui';
 import { dateKey, formatDate, formatTime } from '../lib/dates';
-import { courseDays, quantityLabel } from '../lib/tracker';
+import { courseDays, medicineLabel, quantityLabel } from '../lib/tracker';
 import { remainingUnits } from '../lib/expenses';
 import { exportVisit } from '../lib/reminders';
 
@@ -13,7 +13,10 @@ export function Medicines() {
     const [search, setSearch] = useState('');
     const counts = remainingUnits(state);
     const matches = state.medicines.filter((m) =>
-        (m.name + ' ' + m.strength + ' ' + m.form).toLowerCase().includes(search.trim().toLowerCase()),
+        [m.name, m.strength, m.form, medicineLabel(m)]
+            .join(' ')
+            .toLowerCase()
+            .includes(search.trim().toLowerCase()),
     );
     return (
         <>
@@ -43,8 +46,8 @@ export function Medicines() {
                     >
                         <MedicineIcon color={m.color} form={m.form} />
                         <div>
-                            <strong>{m.name}</strong>
-                            <p>{[m.strength, m.form].filter(Boolean).join(' · ')}</p>
+                            <strong>{medicineLabel(m)}</strong>
+                            <p>{m.form}</p>
                             <small
                                 className={
                                     'inline-block mt-1.5 text-accent text-[11px] font-[650] stock-count' +
@@ -58,14 +61,14 @@ export function Medicines() {
                             <Link
                                 className="w-fit mt-1.5 text-button"
                                 to={'/expenses?purchase=' + encodeURIComponent(m.id)}
-                                aria-label={'Add purchase for ' + m.name}
+                                aria-label={'Add purchase for ' + medicineLabel(m)}
                             >
                                 Add purchase
                             </Link>
                         </div>
                         <button
                             className="ml-auto icon-button"
-                            aria-label={'Edit ' + m.name}
+                            aria-label={'Edit ' + medicineLabel(m)}
                             onClick={() => open({ type: 'medicine', entity: m })}
                         >
                             <Pencil size={15} />
@@ -99,7 +102,7 @@ export function Prescriptions() {
                 {[...state.plans]
                     .sort((a, b) => b.start.localeCompare(a.start))
                     .map((p) => (
-                        <article className="p-[23px] card detail-card" key={p.id}>
+                        <article className="min-w-0 wrap-anywhere p-[23px] card detail-card" key={p.id}>
                             <div className="flex items-center gap-2 justify-between row">
                                 <span className="inline-flex items-center justify-center shrink-0 rounded-[10px] w-9.5 h-9.5 bg-soft text-accent mini-icon">
                                     <ClipboardList size={21} />
@@ -115,8 +118,8 @@ export function Prescriptions() {
                                 {formatDate(p.start)} – {formatDate(p.end)}
                             </div>
                             <p>
-                                {courseDays(p)} days · {new Set(p.items.map((item) => item.medicineId)).size}{' '}
-                                medicines
+                                {quantityLabel(courseDays(p), 'day')} ·{' '}
+                                {quantityLabel(new Set(p.items.map((item) => item.medicineId)).size, 'medicine')}
                             </p>
                             <div className="flex flex-wrap items-center gap-3 actions">
                                 <button
@@ -157,7 +160,7 @@ export function Visits() {
                 {[...state.visits]
                     .sort((a, b) => Number(a.done) - Number(b.done) || a.date.localeCompare(b.date))
                     .map((v) => (
-                        <article className="p-[23px] card detail-card" key={v.id}>
+                        <article className="min-w-0 wrap-anywhere p-[23px] card detail-card" key={v.id}>
                             <div className="flex items-center gap-2 justify-between row">
                                 <div className="inline-flex flex-col items-center justify-center shrink-0 w-[45px] h-12.5 text-[#815923] bg-[#fbefd4] border border-[#edddbb] rounded-[9px] date-tile">
                                     <span className="text-[9px] font-[750] uppercase tracking-[0.09em]">

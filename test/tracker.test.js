@@ -2,9 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { originalWorkspace } from '../src/lib/original-plan.js';
 import { offsetDay } from '../src/lib/dates.js';
-import { changesRecordedDoses, scheduleFor } from '../src/lib/tracker.js';
+import { changesRecordedDoses, medicineLabel, scheduleFor } from '../src/lib/tracker.js';
 import { readBackup } from '../src/lib/storage.js';
 import { dueReminders } from '../src/lib/reminders.js';
+
+test('medicine labels compact strengths and display matching name suffixes only once', () => {
+    for (const name of ['Medrol', 'Medrol 16', 'Medrol 16 mg', 'Medrol (16mg)']) {
+        assert.equal(medicineLabel({ name, strength: '16 mg' }), 'Medrol (16mg)');
+    }
+    assert.equal(medicineLabel({ name: 'B 12', strength: '500 mcg' }), 'B 12 (500mcg)');
+    assert.equal(medicineLabel({ name: 'Calcirol', strength: '60,000 IU' }), 'Calcirol (60,000IU)');
+    assert.equal(medicineLabel({ name: 'Palmiges', strength: '' }), 'Palmiges');
+});
 
 test('original course preserves all thirty days, taper boundary and weekly sachets', () => {
     const state = originalWorkspace();

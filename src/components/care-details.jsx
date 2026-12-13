@@ -1,7 +1,7 @@
 import { useTracker } from '../context/tracker-context';
 import { dateKey, formatDate, formatTime } from '../lib/dates';
-import { quantityLabel, slots, weekdays } from '../lib/tracker';
-import { MedicineIcon, Modal } from './ui';
+import { medicineLabel, quantityLabel, slots, weekdays } from '../lib/tracker';
+import { DoseInstruction, MedicineIcon, Modal } from './ui';
 
 export function PrescriptionDetails({ plan }) {
     const { state, close } = useTracker();
@@ -24,10 +24,8 @@ export function PrescriptionDetails({ plan }) {
                                 <div className="flex items-center gap-3">
                                     <MedicineIcon color={medicine.color} form={medicine.form} />
                                     <div>
-                                        <h3>{medicine.name}</h3>
-                                        <p>
-                                            {[medicine.strength, medicine.form].filter(Boolean).join(' · ')}
-                                        </p>
+                                        <h3>{medicineLabel(medicine)}</h3>
+                                        <p>{medicine.form}</p>
                                     </div>
                                 </div>
                                 <p className="mt-2 text-sm">
@@ -43,11 +41,7 @@ export function PrescriptionDetails({ plan }) {
                                                 <dt className="capitalize text-muted">{slot}</dt>
                                                 <dd>
                                                     {quantityLabel(item.amounts[slot], medicine.form)}
-                                                    {item.notes[slot] && (
-                                                        <span className="block whitespace-pre-line text-muted">
-                                                            {item.notes[slot]}
-                                                        </span>
-                                                    )}
+                                                    <DoseInstruction note={item.notes[slot]} />
                                                 </dd>
                                             </div>
                                         ))}

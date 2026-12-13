@@ -13,7 +13,7 @@ import {
     ChevronRight,
     Bell,
     Menu,
-    X,
+    PanelLeftClose,
 } from 'lucide-react';
 import { useTracker } from '../context/tracker-context';
 import { dateKey, formatDate } from '../lib/dates';
@@ -115,24 +115,26 @@ export default function SharedLayout() {
                     (menu ? ' shown' : '')
                 }
             >
-                <Link
-                    className="font-display flex items-center h-[75px] py-0 px-3 text-[26px] font-[820] tracking-[-0.065em] brand"
-                    to="/"
-                    onClick={() => setMenu(false)}
-                >
-                    <span
-                        className="inline-grid place-items-center w-7.5 h-7.5 rounded-[25%] bg-primary brand-mark"
-                        aria-hidden="true"
-                    />
-                    MedTrack<span className="text-brand">.</span>
-                </Link>
-                <button
-                    className="hidden mobile-nav:inline-flex mobile-nav:absolute mobile-nav:top-6 mobile-nav:right-2.5 icon-button"
-                    aria-label="Close navigation"
-                    onClick={() => setMenu(false)}
-                >
-                    <X />
-                </button>
+                <div className="flex items-center justify-between gap-3">
+                    <Link
+                        className="font-display flex items-center h-[75px] py-0 px-3 text-[26px] font-[820] tracking-[-0.065em] mobile-nav:px-1 mobile-nav:text-[23px] brand"
+                        to="/"
+                        onClick={() => setMenu(false)}
+                    >
+                        <span
+                            className="inline-grid place-items-center w-7.5 h-7.5 rounded-[25%] bg-primary brand-mark"
+                            aria-hidden="true"
+                        />
+                        MedTrack<span className="text-brand">.</span>
+                    </Link>
+                    <button
+                        className="hidden shrink-0 mobile-nav:inline-flex icon-button"
+                        aria-label="Close navigation"
+                        onClick={() => setMenu(false)}
+                    >
+                        <PanelLeftClose size={18} />
+                    </button>
+                </div>
                 <nav aria-label="Main navigation">
                     {groups.map(([name, links]) => (
                         <div className="mb-8 nav-group" key={name}>
