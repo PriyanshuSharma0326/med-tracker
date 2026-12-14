@@ -52,6 +52,7 @@
     --subtle: color-mix(in srgb, var(--app-color) 6%, white);
     --highlight: color-mix(in srgb, var(--app-color) 30%, white);
     color-scheme: light;
+    --stock-alert: #a42638;
 }
 :root[data-theme='dark'] {
     --canvas: color-mix(in srgb, var(--app-color) 9%, #131617);
@@ -63,6 +64,7 @@
     --soft: color-mix(in srgb, var(--app-color) 27%, #282d30);
     --subtle: color-mix(in srgb, var(--app-color) 16%, #292b2d);
     color-scheme: dark;
+    --stock-alert: #ffabb5;
 }
 @layer base {
     * {
@@ -589,8 +591,11 @@ i.amber {
 .selected-effects button {
     @apply inline-flex items-center gap-[5px];
 }
-.stock-count.depleted {
-    @apply text-muted;
+.library-item.out-of-stock {
+    border-color: var(--stock-alert);
+}
+.out-of-stock strong, .out-of-stock .stock-count {
+    color: var(--stock-alert);
 }
 .modal::-webkit-scrollbar,
 .modal *::-webkit-scrollbar,

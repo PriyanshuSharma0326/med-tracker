@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Check, ClipboardList, Download, Eye, Pencil, Plus, Search } from 'lucide-react';
+import { CalendarDays, Check, ClipboardList, Download, Eye, Pencil, Plus, Search, SlidersHorizontal } from 'lucide-react';
+import StockEditor from '../components/stock-editor';
 import { useTracker } from '../context/tracker-context';
 import { Empty, MedicineIcon, PageHeading } from '../components/ui';
 import { dateKey, formatDate, formatTime } from '../lib/dates';
@@ -11,6 +12,7 @@ import { exportVisit } from '../lib/reminders';
 export function Medicines() {
     const { state, open } = useTracker();
     const [search, setSearch] = useState('');
+    const [adjusting, setAdjusting] = useState(false);
     const counts = remainingUnits(state);
     const matches = state.medicines.filter((m) =>
         [m.name, m.strength, m.form, medicineLabel(m)]
@@ -22,13 +24,20 @@ export function Medicines() {
         <>
             <PageHeading
                 title="Medicine cabinet"
-                description="Stock on hand from your purchases and doses marked taken."
+                description="Stock on hand from your purchases, logged doses, and count adjustments."
+                className="phone:flex-col"
             >
+                <div className="flex flex-wrap gap-2">
                 <button className="primary" onClick={() => open({ type: 'medicine' })}>
                     <Plus size={16} />
                     Add medicine
                 </button>
+                <button className="secondary" disabled={!state.medicines.length} onClick={() => setAdjusting(true)}>
+                    <SlidersHorizontal size={16} /> Adjust medicines
+                </button>
+                </div>
             </PageHeading>
+            {adjusting && <StockEditor close={() => setAdjusting(false)} />}
             <label className="flex items-center gap-2 bg-surface border border-line rounded-[9px] pl-3 max-w-[380px] mb-5 text-muted search-box">
                 <Search size={17} />
                 <input
@@ -42,17 +51,14 @@ export function Medicines() {
                 {matches.map((m) => (
                     <article
                         key={m.id}
-                        className="hover:bg-subtle flex items-center gap-3 text-left p-[17px] card library-item"
+                        className={'hover:bg-subtle flex items-center gap-3 text-left p-[17px] card library-item' + (counts.get(m.id) > 0 ? '' : ' out-of-stock')}
                     >
                         <MedicineIcon color={m.color} form={m.form} />
-                        <div>
+                        <div className="min-w-0 wrap-anywhere">
                             <strong>{medicineLabel(m)}</strong>
                             <p>{m.form}</p>
                             <small
-                                className={
-                                    'inline-block mt-1.5 text-accent text-[11px] font-[650] stock-count' +
-                                    (counts.get(m.id) > 0 ? '' : ' depleted')
-                                }
+                                className="inline-block mt-1.5 text-accent text-[11px] font-[650] stock-count"
                             >
                                 {counts.get(m.id) > 0
                                     ? quantityLabel(counts.get(m.id), m.form) + ' remaining'

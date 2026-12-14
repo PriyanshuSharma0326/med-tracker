@@ -27,7 +27,9 @@ export function useDeleteEntry(entity, collection, noun, close) {
             update((s) => {
                 if (!canDelete(s, collection, entity.id)) return s;
                 removed = true;
-                return { ...s, [collection]: s[collection].filter((entry) => entry.id !== entity.id) };
+                const next = { ...s, [collection]: s[collection].filter((entry) => entry.id !== entity.id) };
+                if (collection === 'medicines') next.stockAdjustments = s.stockAdjustments.filter((a) => a.medicineId !== entity.id);
+                return next;
             }) &&
             removed
         ) {

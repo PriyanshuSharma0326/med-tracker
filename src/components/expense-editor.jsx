@@ -112,9 +112,9 @@ export default function ExpenseEditor({ entity, date, medicineId = '', close }) 
                     </div>
                     {isPurchase ? (
                         <>
-                            <div className="flex items-center gap-2 justify-between row">
+                            <div className="flex flex-wrap items-center justify-between gap-2 phone:flex-col phone:items-start">
                                 <h3>Medicines purchased</h3>
-                                <button type="button" className="text-button" onClick={() => setAdding(true)}>
+                                <button type="button" className="text-button min-h-9 whitespace-nowrap" onClick={() => setAdding(true)}>
                                     <Plus size={14} />
                                     New cabinet medicine
                                 </button>

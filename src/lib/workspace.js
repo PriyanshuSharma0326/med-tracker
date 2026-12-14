@@ -7,6 +7,7 @@ export function emptyWorkspace() {
         plans: [],
         visits: [],
         expenses: [],
+        stockAdjustments: [],
         doses: {},
         logs: {},
         customEffects: [],

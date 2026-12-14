@@ -68,6 +68,15 @@ export function readBackup(raw) {
     )
         fail();
     const ids = new Set(state.medicines.map((m) => m.id));
+    if (!Object.hasOwn(state, 'stockAdjustments')) state = { ...state, stockAdjustments: [] };
+    if (!Array.isArray(state.stockAdjustments)) fail();
+    const adjusted = new Set();
+    for (const entry of state.stockAdjustments) {
+        if (!record(entry) || !validDate(entry.date) || !ids.has(entry.medicineId) || !Number.isFinite(entry.opening)) fail();
+        const key = entry.date + '/' + entry.medicineId;
+        if (adjusted.has(key)) fail();
+        adjusted.add(key);
+    }
     if (!unique(state.expenses) || !state.expenses.every((expense) => validExpense(expense, ids))) fail();
     if (
         !state.medicines.every(

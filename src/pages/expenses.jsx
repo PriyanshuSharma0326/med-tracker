@@ -1,27 +1,27 @@
 import DateField from '../components/date-field';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Download, Hospital, Pencil, Pill, Plus, Wallet } from 'lucide-react';
+import { Download, Hospital, Pencil, Pill, Plus, Search, Wallet } from 'lucide-react';
 import SummaryBanner from '../components/summary-banner';
 import { useTracker } from '../context/tracker-context';
 import { dateKey, formatDate, validDate } from '../lib/dates';
-import { expenseCategory, money, periodRange, shiftPeriod, spendingReport } from '../lib/expenses';
+import { expenseCategory, hospitalTypes, money, periodRange, shiftPeriod, spendingReport } from '../lib/expenses';
 import { medicineLabel, quantityLabel } from '../lib/tracker';
 import { Empty, PageHeading, Stepper } from '../components/ui';
+import Dropdown from '../components/dropdown';
 import ExpenseEditor from '../components/expense-editor';
 
 import { Trend, Breakdown } from '../components/expense-charts';
 const shortDate = (key) => formatDate(key, { day: 'numeric', month: 'short' });
 
 export default function Expenses() {
-    const { state, date, toast } = useTracker();
+    const { state, date } = useTracker();
     const [params, setParams] = useSearchParams();
     const purchase = state.medicines.find((m) => m.id === params.get('purchase'));
     const [period, setPeriod] = useState('Month');
     const [anchor, setAnchor] = useState(() => (purchase ? dateKey() : date));
     const [custom, setCustom] = useState(() => periodRange('Month', date));
     const [editor, setEditor] = useState(null);
-    const [exporting, setExporting] = useState(false);
     function closeEditor() {
         setEditor(null);
         if (params.has('purchase'))
@@ -50,18 +50,6 @@ export default function Expenses() {
     function move(direction) {
         const next = shiftPeriod(period, anchor, direction);
         if (validDate(next)) setAnchor(next);
-    }
-    const medicines = new Map(state.medicines.map((m) => [m.id, m]));
-    async function exportLog() {
-        setExporting(true);
-        try {
-            const { downloadExpenseLog } = await import('../lib/spreadsheets');
-            await downloadExpenseLog(report, range, medicines);
-        } catch {
-            toast('Could not download the expense log. Please try again.');
-        } finally {
-            setExporting(false);
-        }
     }
     return (
         <>
@@ -141,23 +129,87 @@ export default function Expenses() {
                             <Trend report={report} />
                         </div>
                     </div>
+                    <ExpenseHistory key={range.start + range.end} report={report} range={range} onEdit={(entity) => setEditor({ entity })} />
+                </>
+            ) : (
+                <p className="text-[#aa3535]" role="alert">
+                    Select a start date and an end date on or after it.
+                </p>
+            )}
+            {(editor || purchase) && (
+                <ExpenseEditor
+                    entity={editor?.entity}
+                    medicineId={purchase?.id}
+                    date={valid && (anchor < range.start || anchor > range.end) ? range.start : anchor}
+                    close={closeEditor}
+                />
+            )}
+        </>
+    );
+}
+
+const expenseTypes = [
+    {value: 'All', label: 'All expense types'},
+    {value: 'Medicines', label: 'Medicine purchase'},
+    ...hospitalTypes.map((value) => ({value, label: 'Hospital · ' + value})),
+];
+
+function ExpenseHistory({report, range, onEdit}) {
+    const {state, toast} = useTracker();
+    const [search, setSearch] = useState('');
+    const [type, setType] = useState('All');
+    const [selectedPage, setPage] = useState(1);
+    const [exporting, setExporting] = useState(false);
+    const medicines = new Map(state.medicines.map((m) => [m.id, m]));
+    const query = search.trim().toLowerCase();
+    const matches = report.rows.filter((expense) => {
+        const category = expenseCategory(expense);
+        if (type !== 'All' && type !== category) return false;
+        if (!query) return true;
+        return [expense.note, expense.kind === 'medicine' ? 'Medicine purchase' : 'Hospital', category,
+            expense.date, formatDate(expense.date), money(expense.amount),
+            ...expense.items.map((item) => medicineLabel(medicines.get(item.medicineId)))
+        ].join(' ').toLowerCase().includes(query);
+    });
+    const pages = Math.ceil(matches.length / 10);
+    const page = Math.min(selectedPage, pages || 1);
+    async function exportLog() {
+        setExporting(true);
+        try {
+            const { downloadExpenseLog } = await import('../lib/spreadsheets');
+            await downloadExpenseLog(spendingReport(matches, range), range, medicines);
+        } catch {
+            toast('Could not download the expense log. Please try again.');
+        } finally {
+            setExporting(false);
+        }
+    }
+    return (<>
                     <div className="flex flex-wrap items-center justify-between gap-2 mt-6.5 mx-0 mb-[15px] schedule-heading">
                         <div className="flex items-center gap-[9px] panel-title">
                             <h2>Expense history</h2>
-                            <span className="count">{report.rows.length}</span>
+                            <span className="count">{matches.length}</span>
                         </div>
                         <button type="button" className="secondary" disabled={exporting} onClick={exportLog}>
                             <Download size={15} />
                             {exporting ? 'Preparing spreadsheet…' : 'Download expense log (.xlsx)'}
                         </button>
                     </div>
-                    {report.rows.length ? (
+                    <div className="mb-3 flex flex-wrap items-end gap-3">
+                        <label className="flex min-w-0 flex-[2_1_200px] items-center gap-2 rounded-lg border border-line bg-surface pl-3 text-muted search-box">
+                            <Search size={16} /><input type="search" aria-label="Search expenses" placeholder="Search expenses" value={search} onChange={(e) => {setSearch(e.target.value); setPage(1);}} />
+                        </label>
+                        <div className="min-w-0 flex-[1_1_160px]">
+                            <Dropdown label="Filter by expense type" value={type} options={expenseTypes} onChange={(value) => {setType(value); setPage(1);}} />
+                        </div>
+                    </div>
+                    {matches.length ? (
                         <section className="overflow-hidden card">
-                            {report.rows.map((expense) => (
+                            {matches.slice((page - 1) * 10, page * 10).map((expense) => (
                                 <button
                                     className="flex items-center gap-3 p-4 w-full text-left hover:bg-subtle stack-charts:gap-2 stack-charts:p-3 expense-row"
                                     key={expense.id}
-                                    onClick={() => setEditor({ entity: expense })}
+                                    onClick={() => onEdit(expense)}
                                 >
                                     <span
                                         className={
@@ -198,22 +250,12 @@ export default function Expenses() {
                             ))}
                         </section>
                     ) : (
-                        <Empty>No expenses recorded for this period.</Empty>
+                        <Empty>{report.rows.length ? 'No expenses match your search and type.' : 'No expenses recorded for this period.'}</Empty>
                     )}
-                </>
-            ) : (
-                <p className="text-[#aa3535]" role="alert">
-                    Select a start date and an end date on or after it.
-                </p>
-            )}
-            {(editor || purchase) && (
-                <ExpenseEditor
-                    entity={editor?.entity}
-                    medicineId={purchase?.id}
-                    date={valid && (anchor < range.start || anchor > range.end) ? range.start : anchor}
-                    close={closeEditor}
-                />
-            )}
-        </>
-    );
+                    {pages > 1 && <nav aria-label="Expense history pages" className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                        <button className="secondary" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
+                        <span aria-live="polite" className="text-xs text-muted">Page {page} of {pages}</span>
+                        <button className="secondary" disabled={page === pages} onClick={() => setPage(page + 1)}>Next</button>
+                    </nav>}
+    </>);
 }

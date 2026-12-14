@@ -1,5 +1,5 @@
 import { dateKey, daysBetween, formatDate, localDate, offsetDay, validDate } from './dates.js';
-import { scheduleFor } from './tracker.js';
+import { scheduleFor, validQuantity } from './tracker.js';
 
 export const hospitalTypes = ['Visit', 'Test', 'Scan', 'Miscellaneous'];
 export const categories = ['Medicines', ...hospitalTypes];
@@ -59,12 +59,21 @@ export function remainingUnits(state, through = dateKey()) {
         receipts.get(expense.date).push(expense);
     }
     const loggedDays = Object.keys(state.doses).filter((day) => day <= through);
-    const days = [...new Set([...receipts.keys(), ...loggedDays])].sort();
+    const adjustments = new Map();
+    for (const entry of state.stockAdjustments || []) {
+        if (entry.date > through) continue;
+        if (!adjustments.has(entry.date)) adjustments.set(entry.date, []);
+        adjustments.get(entry.date).push(entry);
+    }
+    const days = [...new Set([...receipts.keys(), ...loggedDays, ...adjustments.keys()])].sort();
     const counts = new Map();
     for (const day of days) {
+        const resets = adjustments.get(day) || [];
+        for (const { medicineId, opening } of resets) counts.set(medicineId, opening);
         for (const [id, units] of purchasedUnits(receipts.get(day) || [])) {
             counts.set(id, (counts.get(id) || 0) + units);
         }
+        for (const { medicineId } of resets) counts.set(medicineId, Math.max(0, counts.get(medicineId)));
         if (!state.doses[day]) continue;
         for (const dose of scheduleFor(state, day)) {
             if (!dose.taken) continue;
@@ -74,6 +83,20 @@ export function remainingUnits(state, through = dateKey()) {
         }
     }
     return counts;
+}
+
+export function adjustStock(state, medicineId, quantity, date = dateKey()) {
+    const medicine = state.medicines.find((m) => m.id === medicineId);
+    if (!medicine || !validQuantity(quantity, medicine.form) || quantity > Number.MAX_SAFE_INTEGER)
+        throw new Error('Invalid stock count');
+    const purchases = purchasedUnits(state.expenses.filter((e) => e.date === date)).get(medicineId) || 0;
+    const taken = scheduleFor(state, date)
+        .filter((row) => row.taken && row.medicine.id === medicineId)
+        .reduce((sum, row) => sum + row.quantity, 0);
+    // Reconstruct the opening balance so subsequent same-day purchases and dose edits still count.
+    const opening = quantity + taken - purchases;
+    const others = (state.stockAdjustments || []).filter((a) => a.date !== date || a.medicineId !== medicineId);
+    return { ...state, stockAdjustments: [...others, { medicineId, date, opening }] };
 }
 
 export function periodRange(period, anchor) {
