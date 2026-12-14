@@ -39,7 +39,7 @@ export function dueReminders(state, now = new Date()) {
 export async function notify(title, body, tag) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     const worker = await navigator.serviceWorker?.getRegistration();
-    if (worker?.active) await worker.showNotification(title, { body, tag, icon: '/icon-192.png' });
+    if (worker?.active) await worker.showNotification(title, { body, tag, icon: '/medtrack-192.png' });
     else new Notification(title, { body, tag });
 }
 

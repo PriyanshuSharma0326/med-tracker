@@ -95,7 +95,9 @@ export function adjustStock(state, medicineId, quantity, date = dateKey()) {
         .reduce((sum, row) => sum + row.quantity, 0);
     // Reconstruct the opening balance so subsequent same-day purchases and dose edits still count.
     const opening = quantity + taken - purchases;
-    const others = (state.stockAdjustments || []).filter((a) => a.date !== date || a.medicineId !== medicineId);
+    const others = (state.stockAdjustments || []).filter(
+        (a) => a.date !== date || a.medicineId !== medicineId,
+    );
     return { ...state, stockAdjustments: [...others, { medicineId, date, opening }] };
 }
 

@@ -37,6 +37,12 @@ export default function Settings() {
     const navigate = useNavigate();
     const profile = state.profile;
     const bmi = calculateBmi(profile?.heightCm, profile?.weightKg);
+    const measurements = [
+        ['Age', profile?.age != null && profile.age + ' years'],
+        ['Height', profile?.heightCm && profile.heightCm + ' cm'],
+        ['Weight', profile?.weightKg && profile.weightKg + ' kg'],
+        ['BMI', bmi],
+    ].filter(([, value]) => value);
     const [backup, setBackup] = useState(null);
     const input = useRef(null);
     async function importFile(e) {
@@ -68,43 +74,44 @@ export default function Settings() {
                 title="Settings"
                 description="Manage your profile, reminders, appearance and local data."
             />
-            <section className="p-[23px] flex items-center flex-wrap gap-4 mb-4 card settings-profile">
+            <section className="p-[23px] grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 mb-4 card settings-profile phone:grid-cols-[auto_minmax(0,1fr)] phone:p-4">
                 <span className="grid place-items-center shrink-0 w-[37px] h-[37px] rounded-full bg-soft text-accent text-[13px] font-[750] avatar">
                     <ProfileIcon name={profile?.icon} size={26} />
                 </span>
-                <div className="flex-[1_1_180px] wrap-anywhere">
+                <div className="min-w-0 wrap-anywhere">
                     <h2>{profile?.name ?? 'Your profile'}</h2>
-                    {profile ? (
-                        <p>
-                            {[
-                                profile.age != null && profile.age + ' years old',
-                                profile.heightCm && profile.heightCm + ' cm',
-                                profile.weightKg && profile.weightKg + ' kg',
-                                bmi && 'BMI ' + bmi,
-                            ]
-                                .filter(Boolean)
-                                .join(' · ') || 'Saved on this device'}
-                        </p>
-                    ) : (
-                        <p>Choose a name and icon for this device.</p>
-                    )}
+                    <p className="text-xs">
+                        {profile ? 'Saved on this device' : 'Choose a name and icon for this device.'}
+                    </p>
                 </div>
-                {state.introduction !== 'tour' && (
-                    <button
-                        className="text-button"
-                        onClick={() => {
-                            if (update((current) => ({ ...current, introduction: 'tour' }))) {
-                                navigate('/', { replace: true });
-                            }
-                        }}
-                    >
-                        Take the app tour
+                <div className="flex flex-wrap items-center gap-3 phone:col-span-full phone:order-last">
+                    {state.introduction !== 'tour' && (
+                        <button
+                            className="text-button"
+                            onClick={() => {
+                                if (update((current) => ({ ...current, introduction: 'tour' }))) {
+                                    navigate('/', { replace: true });
+                                }
+                            }}
+                        >
+                            Take the app tour
+                        </button>
+                    )}
+                    <button className="secondary" onClick={() => open({ type: 'profile' })}>
+                        <Pencil size={15} />
+                        {profile ? 'Edit profile' : 'Set up profile'}
                     </button>
+                </div>
+                {measurements.length > 0 && (
+                    <dl className="col-span-full grid grid-cols-[repeat(auto-fit,minmax(95px,1fr))] gap-x-4 gap-y-2 border-t border-line pt-3 phone:grid-cols-2">
+                        {measurements.map(([label, value]) => (
+                            <div key={label}>
+                                <dt className="text-xs text-muted">{label}</dt>
+                                <dd className="font-semibold tabular-nums">{value}</dd>
+                            </div>
+                        ))}
+                    </dl>
                 )}
-                <button className="secondary" onClick={() => open({ type: 'profile' })}>
-                    <Pencil size={15} />
-                    {profile ? 'Edit profile' : 'Set up profile'}
-                </button>
             </section>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-4 items-start">
                 <section className="p-[23px] card form">

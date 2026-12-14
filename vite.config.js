@@ -9,7 +9,7 @@ export default defineConfig({
         tailwindcss(),
         VitePWA({
             registerType: 'autoUpdate',
-            includeAssets: ['favicon.svg', 'medicine-still-life.jpg', 'icon-192.png', 'icon-512.png'],
+            includeAssets: ['favicon.svg', 'medicine-still-life.jpg', 'medtrack-192.png', 'medtrack-512.png'],
             manifest: {
                 name: 'MedTrack — Personal medicine tracker',
                 short_name: 'MedTrack',
@@ -19,7 +19,7 @@ export default defineConfig({
                 display: 'standalone',
                 start_url: './',
                 icons: [192, 512].map((size) => ({
-                    src: 'icon-' + size + '.png',
+                    src: 'medtrack-' + size + '.png',
                     sizes: size + 'x' + size,
                     type: 'image/png',
                     purpose: 'any maskable',

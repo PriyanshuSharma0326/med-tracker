@@ -1,6 +1,16 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Check, ClipboardList, Download, Eye, Pencil, Plus, Search, SlidersHorizontal } from 'lucide-react';
+import {
+    CalendarDays,
+    Check,
+    ClipboardList,
+    Download,
+    Eye,
+    Pencil,
+    Plus,
+    Search,
+    SlidersHorizontal,
+} from 'lucide-react';
 import StockEditor from '../components/stock-editor';
 import { useTracker } from '../context/tracker-context';
 import { Empty, MedicineIcon, PageHeading } from '../components/ui';
@@ -28,13 +38,17 @@ export function Medicines() {
                 className="phone:flex-col"
             >
                 <div className="flex flex-wrap gap-2">
-                <button className="primary" onClick={() => open({ type: 'medicine' })}>
-                    <Plus size={16} />
-                    Add medicine
-                </button>
-                <button className="secondary" disabled={!state.medicines.length} onClick={() => setAdjusting(true)}>
-                    <SlidersHorizontal size={16} /> Adjust medicines
-                </button>
+                    <button className="primary" onClick={() => open({ type: 'medicine' })}>
+                        <Plus size={16} />
+                        Add medicine
+                    </button>
+                    <button
+                        className="secondary"
+                        disabled={!state.medicines.length}
+                        onClick={() => setAdjusting(true)}
+                    >
+                        <SlidersHorizontal size={16} /> Adjust medicines
+                    </button>
                 </div>
             </PageHeading>
             {adjusting && <StockEditor close={() => setAdjusting(false)} />}
@@ -51,15 +65,16 @@ export function Medicines() {
                 {matches.map((m) => (
                     <article
                         key={m.id}
-                        className={'hover:bg-subtle flex items-center gap-3 text-left p-[17px] card library-item' + (counts.get(m.id) > 0 ? '' : ' out-of-stock')}
+                        className={
+                            'hover:bg-subtle flex items-center gap-3 text-left p-[17px] card library-item' +
+                            (counts.get(m.id) > 0 ? '' : ' out-of-stock')
+                        }
                     >
                         <MedicineIcon color={m.color} form={m.form} />
                         <div className="min-w-0 wrap-anywhere">
                             <strong>{medicineLabel(m)}</strong>
                             <p>{m.form}</p>
-                            <small
-                                className="inline-block mt-1.5 text-accent text-[11px] font-[650] stock-count"
-                            >
+                            <small className="inline-block mt-1.5 text-accent text-[11px] font-[650] stock-count">
                                 {counts.get(m.id) > 0
                                     ? quantityLabel(counts.get(m.id), m.form) + ' remaining'
                                     : 'Out of stock'}
@@ -125,7 +140,10 @@ export function Prescriptions() {
                             </div>
                             <p>
                                 {quantityLabel(courseDays(p), 'day')} ·{' '}
-                                {quantityLabel(new Set(p.items.map((item) => item.medicineId)).size, 'medicine')}
+                                {quantityLabel(
+                                    new Set(p.items.map((item) => item.medicineId)).size,
+                                    'medicine',
+                                )}
                             </p>
                             <div className="flex flex-wrap items-center gap-3 actions">
                                 <button

@@ -1,11 +1,18 @@
 import DateField from '../components/date-field';
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Download, Hospital, Pencil, Pill, Plus, Search, Wallet } from 'lucide-react';
 import SummaryBanner from '../components/summary-banner';
 import { useTracker } from '../context/tracker-context';
 import { dateKey, formatDate, validDate } from '../lib/dates';
-import { expenseCategory, hospitalTypes, money, periodRange, shiftPeriod, spendingReport } from '../lib/expenses';
+import {
+    expenseCategory,
+    hospitalTypes,
+    money,
+    periodRange,
+    shiftPeriod,
+    spendingReport,
+} from '../lib/expenses';
 import { medicineLabel, quantityLabel } from '../lib/tracker';
 import { Empty, PageHeading, Stepper } from '../components/ui';
 import Dropdown from '../components/dropdown';
@@ -106,11 +113,8 @@ export default function Expenses() {
                 )}
             </div>
             {report ? (
-                <>
-                    <div
-                        className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4.5 stack-charts:grid-cols-1 stack-charts:gap-[13px]"
-                        key={range.start + range.end}
-                    >
+                <Fragment key={range.start + '/' + range.end}>
+                    <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4.5 stack-charts:grid-cols-1 stack-charts:gap-[13px]">
                         <SummaryBanner
                             icon={Wallet}
                             label="Total spending"
@@ -129,8 +133,12 @@ export default function Expenses() {
                             <Trend report={report} />
                         </div>
                     </div>
-                    <ExpenseHistory key={range.start + range.end} report={report} range={range} onEdit={(entity) => setEditor({ entity })} />
-                </>
+                    <ExpenseHistory
+                        report={report}
+                        range={range}
+                        onEdit={(entity) => setEditor({ entity })}
+                    />
+                </Fragment>
             ) : (
                 <p className="text-[#aa3535]" role="alert">
                     Select a start date and an end date on or after it.
@@ -149,13 +157,13 @@ export default function Expenses() {
 }
 
 const expenseTypes = [
-    {value: 'All', label: 'All expense types'},
-    {value: 'Medicines', label: 'Medicine purchase'},
-    ...hospitalTypes.map((value) => ({value, label: 'Hospital · ' + value})),
+    { value: 'All', label: 'All expense types' },
+    { value: 'Medicines', label: 'Medicine purchase' },
+    ...hospitalTypes.map((value) => ({ value, label: 'Hospital · ' + value })),
 ];
 
-function ExpenseHistory({report, range, onEdit}) {
-    const {state, toast} = useTracker();
+function ExpenseHistory({ report, range, onEdit }) {
+    const { state, toast } = useTracker();
     const [search, setSearch] = useState('');
     const [type, setType] = useState('All');
     const [selectedPage, setPage] = useState(1);
@@ -166,10 +174,18 @@ function ExpenseHistory({report, range, onEdit}) {
         const category = expenseCategory(expense);
         if (type !== 'All' && type !== category) return false;
         if (!query) return true;
-        return [expense.note, expense.kind === 'medicine' ? 'Medicine purchase' : 'Hospital', category,
-            expense.date, formatDate(expense.date), money(expense.amount),
-            ...expense.items.map((item) => medicineLabel(medicines.get(item.medicineId)))
-        ].join(' ').toLowerCase().includes(query);
+        return [
+            expense.note,
+            expense.kind === 'medicine' ? 'Medicine purchase' : 'Hospital',
+            category,
+            expense.date,
+            formatDate(expense.date),
+            money(expense.amount),
+            ...expense.items.map((item) => medicineLabel(medicines.get(item.medicineId))),
+        ]
+            .join(' ')
+            .toLowerCase()
+            .includes(query);
     });
     const pages = Math.ceil(matches.length / 10);
     const page = Math.min(selectedPage, pages || 1);
@@ -184,78 +200,124 @@ function ExpenseHistory({report, range, onEdit}) {
             setExporting(false);
         }
     }
-    return (<>
-                    <div className="flex flex-wrap items-center justify-between gap-2 mt-6.5 mx-0 mb-[15px] schedule-heading">
-                        <div className="flex items-center gap-[9px] panel-title">
-                            <h2>Expense history</h2>
-                            <span className="count">{matches.length}</span>
-                        </div>
-                        <button type="button" className="secondary" disabled={exporting} onClick={exportLog}>
-                            <Download size={15} />
-                            {exporting ? 'Preparing spreadsheet…' : 'Download expense log (.xlsx)'}
-                        </button>
-                    </div>
-                    <div className="mb-3 flex flex-wrap items-end gap-3">
-                        <label className="flex min-w-0 flex-[2_1_200px] items-center gap-2 rounded-lg border border-line bg-surface pl-3 text-muted search-box">
-                            <Search size={16} /><input type="search" aria-label="Search expenses" placeholder="Search expenses" value={search} onChange={(e) => {setSearch(e.target.value); setPage(1);}} />
-                        </label>
-                        <div className="min-w-0 flex-[1_1_160px]">
-                            <Dropdown label="Filter by expense type" value={type} options={expenseTypes} onChange={(value) => {setType(value); setPage(1);}} />
-                        </div>
-                    </div>
-                    {matches.length ? (
-                        <section className="overflow-hidden card">
-                            {matches.slice((page - 1) * 10, page * 10).map((expense) => (
-                                <button
-                                    className="flex items-center gap-3 p-4 w-full text-left hover:bg-subtle stack-charts:gap-2 stack-charts:p-3 expense-row"
-                                    key={expense.id}
-                                    onClick={() => onEdit(expense)}
+    return (
+        <>
+            <div className="flex flex-wrap items-center justify-between gap-2 mt-6.5 mx-0 mb-[15px] schedule-heading">
+                <div className="flex items-center gap-[9px] panel-title">
+                    <h2>Expense history</h2>
+                    <span className="count">{matches.length}</span>
+                </div>
+                <button type="button" className="secondary" disabled={exporting} onClick={exportLog}>
+                    <Download size={15} />
+                    {exporting ? 'Preparing spreadsheet…' : 'Download expense log (.xlsx)'}
+                </button>
+            </div>
+            <div className="mb-3 flex flex-wrap items-end gap-3">
+                <label className="flex min-w-0 flex-[2_1_200px] items-center gap-2 rounded-lg border border-line bg-surface pl-3 text-muted search-box">
+                    <Search size={16} />
+                    <input
+                        type="search"
+                        aria-label="Search expenses"
+                        placeholder="Search expenses"
+                        value={search}
+                        onChange={(e) => {
+                            setSearch(e.target.value);
+                            setPage(1);
+                        }}
+                    />
+                </label>
+                <div className="min-w-0 flex-[1_1_160px]">
+                    <Dropdown
+                        label="Filter by expense type"
+                        value={type}
+                        options={expenseTypes}
+                        onChange={(value) => {
+                            setType(value);
+                            setPage(1);
+                        }}
+                    />
+                </div>
+            </div>
+            {matches.length ? (
+                <section className="overflow-hidden card">
+                    {matches.slice((page - 1) * 10, page * 10).map((expense) => (
+                        <article key={expense.id} className="expense-row">
+                            <button
+                                className="flex items-center gap-3 p-4 w-full text-left hover:bg-subtle stack-charts:gap-2 stack-charts:p-3"
+                                onClick={() => onEdit(expense)}
+                                aria-label={`Edit ${expense.note || expenseCategory(expense)} expense for ${money(expense.amount)} on ${formatDate(expense.date)}`}
+                            >
+                                <span
+                                    className={
+                                        'inline-flex items-center justify-center shrink-0 rounded-[10px] w-9 h-9 ' +
+                                        (expense.kind === 'medicine' ? 'sage' : 'peach')
+                                    }
                                 >
-                                    <span
-                                        className={
-                                            'inline-flex items-center justify-center shrink-0 rounded-[10px] w-9 h-9 ' +
-                                            (expense.kind === 'medicine' ? 'sage' : 'peach')
-                                        }
-                                    >
-                                        {expense.kind === 'medicine' ? (
-                                            <Pill size={19} />
-                                        ) : (
-                                            <Hospital size={19} />
-                                        )}
-                                    </span>
-                                    <span className="grid gap-[3px] min-w-0 wrap-anywhere">
-                                        <strong>
-                                            {expense.note ||
-                                                (expense.kind === 'medicine'
-                                                    ? 'Medicine purchase'
-                                                    : 'Hospital · ' + expense.subtype)}
-                                        </strong>
-                                        <small className="text-[12px]">
-                                            {formatDate(expense.date)} · {expenseCategory(expense)}
-                                        </small>
-                                        {expense.items.map((item, i) => (
-                                            <small className="text-[12px]" key={i}>
-                                                {medicineLabel(medicines.get(item.medicineId))} ·{' '}
-                                                {item.packets} ×{' '}
-                                                {quantityLabel(
-                                                    item.perPacket,
-                                                    medicines.get(item.medicineId).form,
-                                                )}
-                                            </small>
-                                        ))}
-                                    </span>
-                                    <strong className="ml-auto">{money(expense.amount)}</strong>
-                                    <Pencil size={14} />
-                                </button>
-                            ))}
-                        </section>
-                    ) : (
-                        <Empty>{report.rows.length ? 'No expenses match your search and type.' : 'No expenses recorded for this period.'}</Empty>
-                    )}
-                    {pages > 1 && <nav aria-label="Expense history pages" className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                        <button className="secondary" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
-                        <span aria-live="polite" className="text-xs text-muted">Page {page} of {pages}</span>
-                        <button className="secondary" disabled={page === pages} onClick={() => setPage(page + 1)}>Next</button>
-                    </nav>}
-    </>);
+                                    {expense.kind === 'medicine' ? (
+                                        <Pill size={19} />
+                                    ) : (
+                                        <Hospital size={19} />
+                                    )}
+                                </span>
+                                <span className="grid gap-[3px] min-w-0 wrap-anywhere">
+                                    <strong>
+                                        {expense.note ||
+                                            (expense.kind === 'medicine'
+                                                ? 'Medicine purchase'
+                                                : 'Hospital · ' + expense.subtype)}
+                                    </strong>
+                                    <small className="text-[12px]">
+                                        {formatDate(expense.date)} · {expenseCategory(expense)}
+                                    </small>
+                                </span>
+                                <strong className="ml-auto">{money(expense.amount)}</strong>
+                                <Pencil size={14} className="shrink-0 text-muted" />
+                            </button>
+                            {expense.items.length > 0 && (
+                                <details className="pb-3 pl-16 pr-4 stack-charts:pl-14">
+                                    <summary className="w-fit text-xs font-semibold text-accent">
+                                        {expense.items.length}{' '}
+                                        {expense.items.length === 1 ? 'purchase line' : 'purchase lines'}
+                                    </summary>
+                                    <ul className="mt-2 grid gap-1.5 text-xs text-muted">
+                                        {expense.items.map((item, i) => {
+                                            const medicine = medicines.get(item.medicineId);
+                                            return (
+                                                <li className="wrap-anywhere" key={i}>
+                                                    {medicineLabel(medicine)} · {item.packets} ×{' '}
+                                                    {quantityLabel(item.perPacket, medicine.form)}
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                </details>
+                            )}
+                        </article>
+                    ))}
+                </section>
+            ) : (
+                <Empty>
+                    {report.rows.length
+                        ? 'No expenses match your search and type.'
+                        : 'No expenses recorded for this period.'}
+                </Empty>
+            )}
+            {pages > 1 && (
+                <nav
+                    aria-label="Expense history pages"
+                    className="mt-3 flex flex-wrap items-center justify-between gap-2"
+                >
+                    <button className="secondary" disabled={page === 1} onClick={() => setPage(page - 1)}>
+                        Previous
+                    </button>
+                    <span aria-live="polite" className="text-xs text-muted">
+                        Page {page} of {pages}
+                    </span>
+                    <button className="secondary" disabled={page === pages} onClick={() => setPage(page + 1)}>
+                        Next
+                    </button>
+                </nav>
+            )}
+        </>
+    );
 }

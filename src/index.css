@@ -594,7 +594,8 @@ i.amber {
 .library-item.out-of-stock {
     border-color: var(--stock-alert);
 }
-.out-of-stock strong, .out-of-stock .stock-count {
+.out-of-stock strong,
+.out-of-stock .stock-count {
     color: var(--stock-alert);
 }
 .modal::-webkit-scrollbar,

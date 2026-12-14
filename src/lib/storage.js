@@ -72,7 +72,13 @@ export function readBackup(raw) {
     if (!Array.isArray(state.stockAdjustments)) fail();
     const adjusted = new Set();
     for (const entry of state.stockAdjustments) {
-        if (!record(entry) || !validDate(entry.date) || !ids.has(entry.medicineId) || !Number.isFinite(entry.opening)) fail();
+        if (
+            !record(entry) ||
+            !validDate(entry.date) ||
+            !ids.has(entry.medicineId) ||
+            !Number.isFinite(entry.opening)
+        )
+            fail();
         const key = entry.date + '/' + entry.medicineId;
         if (adjusted.has(key)) fail();
         adjusted.add(key);

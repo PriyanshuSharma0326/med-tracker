@@ -5,6 +5,7 @@ import { emptyWorkspace } from '../src/lib/workspace.js';
 import { readBackup, upgradeLocalWorkspace } from '../src/lib/storage.js';
 import { validQuantity } from '../src/lib/tracker.js';
 import {
+    adjustStock,
     periodRange,
     purchasedUnits,
     remainingUnits,
@@ -103,6 +104,36 @@ test('cabinet stock handles half doses, undo, backdated receipts and restocks af
     state.expenses.shift();
     assert.equal(remainingUnits(state, '2026-12-14').get('medrol'), 0);
     assert.equal(remainingUnits(state, '2026-12-16').get('medrol'), 12);
+});
+
+test('a counted stock balance survives backup and follows later purchases, dose marks and undo', () => {
+    const day = '2026-12-14';
+    const nextDay = '2026-12-15';
+    let state = originalWorkspace();
+    state.expenses = [
+        { ...purchase, date: day, items: [{ medicineId: 'medrol', packets: 1, perPacket: 10 }] },
+    ];
+    state.doses[day] = { 'original/medrol/morning': '08:00' };
+    state = adjustStock(state, 'medrol', 2.5, day);
+    const stock = (through = day) => remainingUnits(state, through).get('medrol') || 0;
+    assert.equal(stock(), 2.5);
+    delete state.doses[day]['original/medrol/morning'];
+    assert.equal(stock(), 3.5);
+    state.expenses[0].items[0].packets = 2;
+    assert.equal(stock(), 13.5);
+    state = adjustStock(state, 'medrol', 0, day);
+    assert.equal(state.stockAdjustments.length, 1);
+    state = adjustStock(state, 'medrol', 4, nextDay);
+    state.doses[nextDay] = { 'original/medrol/morning': '08:00' };
+    state = readBackup(JSON.parse(JSON.stringify(state)));
+    assert.equal(stock(), 0);
+    assert.equal(stock(nextDay), 3);
+    assert.throws(() => adjustStock(state, 'medrol', -1, day));
+    assert.throws(() =>
+        readBackup({ ...state, stockAdjustments: [{ date: day, medicineId: 'missing', opening: 1 }] }),
+    );
+    delete state.stockAdjustments;
+    assert.deepEqual(readBackup(state).stockAdjustments, []);
 });
 
 test('custom side effects survive backup and older workspaces receive an empty catalog', () => {
