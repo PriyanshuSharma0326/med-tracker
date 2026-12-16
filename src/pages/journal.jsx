@@ -13,7 +13,18 @@ const scales = {
     balance: ['Very unsteady', 'Unsteady', 'Fair', 'Steady', 'Very steady'],
     energy: ['Very low', 'Low', 'Moderate', 'High', 'Very high'],
 };
-const blank = { pain: 0, balance: 0, energy: 0, effects: [], note: '' };
+const generalScale = ['Very low', 'Low', 'Moderate', 'High', 'Very high'];
+const metricName = (log, field) => log.metricNames?.[field] || field;
+const scaleFor = (log, field) =>
+    metricName(log, field).toLowerCase() === field ? scales[field] : generalScale;
+const blank = {
+    pain: 0,
+    balance: 0,
+    energy: 0,
+    metricNames: { pain: 'Pain', balance: 'Balance', energy: 'Energy' },
+    effects: [],
+    note: '',
+};
 
 function CheckIn({ date }) {
     const { state, update, toast } = useTracker();
@@ -33,19 +44,24 @@ function CheckIn({ date }) {
                     </button>
                 </div>
                 <dl className="grid grid-cols-[repeat(auto-fit,minmax(115px,1fr))] gap-3 phone:grid-cols-1 phone:gap-2">
-                    {Object.entries(scales).map(([field, descriptions]) => (
-                        <div
-                            key={field}
-                            className="rounded-lg bg-subtle p-3 phone:flex phone:items-baseline phone:justify-between phone:gap-3"
-                        >
-                            <dt className="text-xs font-semibold capitalize text-muted">{field}</dt>
-                            <dd className="mt-1 font-semibold phone:mt-0 phone:text-right">
-                                {saved[field]
-                                    ? `${saved[field]}/5 · ${descriptions[saved[field] - 1]}`
-                                    : 'Unrated'}
-                            </dd>
-                        </div>
-                    ))}
+                    {Object.keys(scales).map((field) => {
+                        const descriptions = scaleFor(saved, field);
+                        return (
+                            <div
+                                key={field}
+                                className="rounded-lg bg-subtle p-3 phone:flex phone:items-baseline phone:justify-between phone:gap-3"
+                            >
+                                <dt className="text-xs font-semibold capitalize text-muted">
+                                    {metricName(saved, field)}
+                                </dt>
+                                <dd className="mt-1 font-semibold phone:mt-0 phone:text-right">
+                                    {saved[field]
+                                        ? `${saved[field]}/5 · ${descriptions[saved[field] - 1]}`
+                                        : 'Unrated'}
+                                </dd>
+                            </div>
+                        );
+                    })}
                 </dl>
                 <div>
                     <h3>Side effects</h3>
@@ -87,29 +103,45 @@ function CheckIn({ date }) {
             }}
         >
             <h2>Daily check-in</h2>
-            {Object.entries(scales).map(([field, descriptions]) => (
-                <fieldset key={field}>
-                    <legend className="capitalize">{field}</legend>
-                    <div className="grid grid-cols-5 gap-1 max-w-[460px] mt-2 ratings">
-                        {descriptions.map((description, index) => {
-                            const n = index + 1;
-                            return (
-                                <button
-                                    className="border border-line rounded-lg flex flex-col items-center gap-[3px] py-1.5 px-0.5"
-                                    type="button"
-                                    key={n}
-                                    aria-label={field + ' ' + n + ' of 5, ' + description}
-                                    aria-pressed={log[field] === n}
-                                    onClick={() => setLog({ ...log, [field]: log[field] === n ? 0 : n })}
-                                >
-                                    <strong>{n}</strong>
-                                    <span>{description}</span>
-                                </button>
-                            );
-                        })}
-                    </div>
-                </fieldset>
-            ))}
+            {Object.keys(scales).map((field) => {
+                const descriptions = scaleFor(log, field);
+                return (
+                    <fieldset key={field}>
+                        <legend>
+                            <input
+                                aria-label={`Check-in score name ${field}`}
+                                className="max-w-48"
+                                value={metricName(log, field)}
+                                onChange={(event) =>
+                                    setLog({
+                                        ...log,
+                                        metricNames: { ...log.metricNames, [field]: event.target.value },
+                                    })
+                                }
+                                placeholder={`Name this score (e.g. ${field})`}
+                            />
+                        </legend>
+                        <div className="grid grid-cols-5 gap-1 max-w-[460px] mt-2 ratings">
+                            {descriptions.map((description, index) => {
+                                const n = index + 1;
+                                return (
+                                    <button
+                                        className="border border-line rounded-lg flex flex-col items-center gap-[3px] py-1.5 px-0.5"
+                                        type="button"
+                                        key={n}
+                                        aria-label={field + ' ' + n + ' of 5, ' + description}
+                                        aria-pressed={log[field] === n}
+                                        onClick={() => setLog({ ...log, [field]: log[field] === n ? 0 : n })}
+                                    >
+                                        <strong>{n}</strong>
+                                        <span>{description}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </fieldset>
+                );
+            })}
             <SideEffectPicker selected={log.effects} onChange={(effects) => setLog({ ...log, effects })} />
             <label className="field">
                 <span>Notes</span>
@@ -233,7 +265,7 @@ function RecentCheckIns({ logs, selected, onSelect }) {
                         const log = logs[day];
                         const scores = Object.keys(scales)
                             .filter((field) => log[field])
-                            .map((field) => `${field[0].toUpperCase() + field.slice(1)} ${log[field]}/5`);
+                            .map((field) => `${metricName(log, field)} ${log[field]}/5`);
                         const preview = log.note.trim() || log.effects.join(', ') || scores.join(' · ');
                         return (
                             <li key={day}>

@@ -12,23 +12,29 @@ import {
     SlidersHorizontal,
 } from 'lucide-react';
 import StockEditor from '../components/stock-editor';
+import Dropdown from '../components/dropdown';
 import { useTracker } from '../context/tracker-context';
 import { Empty, MedicineIcon, PageHeading } from '../components/ui';
 import { dateKey, formatDate, formatTime } from '../lib/dates';
-import { courseDays, medicineLabel, quantityLabel } from '../lib/tracker';
+import { courseDays, medicineLabel, quantityLabel, sortMedicines } from '../lib/tracker';
 import { remainingUnits } from '../lib/expenses';
 import { exportVisit } from '../lib/reminders';
 
 export function Medicines() {
     const { state, open } = useTracker();
     const [search, setSearch] = useState('');
+    const [form, setForm] = useState('All forms');
     const [adjusting, setAdjusting] = useState(false);
     const counts = remainingUnits(state);
-    const matches = state.medicines.filter((m) =>
-        [m.name, m.strength, m.form, medicineLabel(m)]
-            .join(' ')
-            .toLowerCase()
-            .includes(search.trim().toLowerCase()),
+    const matches = sortMedicines(
+        state.medicines.filter(
+            (m) =>
+                (form === 'All forms' || m.form === form) &&
+                [m.name, m.strength, m.form, medicineLabel(m)]
+                    .join(' ')
+                    .toLowerCase()
+                    .includes(search.trim().toLowerCase()),
+        ),
     );
     return (
         <>
@@ -59,6 +65,18 @@ export function Medicines() {
                     placeholder="Search medicines"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
+                />
+            </label>
+            <label className="field max-w-[380px] mb-5">
+                <span>Filter by form</span>
+                <Dropdown
+                    value={form}
+                    onChange={setForm}
+                    label="Filter by form"
+                    options={[
+                        'All forms',
+                        ...[...new Set(state.medicines.map((medicine) => medicine.form))].sort(),
+                    ]}
                 />
             </label>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-4 items-start">

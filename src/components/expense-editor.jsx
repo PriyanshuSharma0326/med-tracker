@@ -4,7 +4,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useTracker } from '../context/tracker-context';
 import { hospitalTypes, validExpense } from '../lib/expenses';
 import { dateKey } from '../lib/dates';
-import { medicineLabel, quantityLabel, uid } from '../lib/tracker';
+import { medicineLabel, quantityLabel, sortMedicines, uid } from '../lib/tracker';
 import { Modal } from './ui';
 import Dropdown from './dropdown';
 import EditorFooter, { useDeleteEntry } from './editor-footer';
@@ -27,7 +27,7 @@ export default function ExpenseEditor({ entity, date, medicineId = '', close }) 
     const [error, setError] = useState('');
     const deletion = useDeleteEntry(entity, 'expenses', 'expense', close);
     const isPurchase = expense.kind === 'medicine';
-    const medicineOptions = state.medicines.map((m) => ({
+    const medicineOptions = sortMedicines(state.medicines).map((m) => ({
         value: m.id,
         label: medicineLabel(m),
     }));

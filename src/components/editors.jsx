@@ -10,6 +10,7 @@ import {
     validQuantity,
     newItem,
     slots,
+    sortMedicines,
     uid,
     weekdays,
 } from '../lib/tracker';
@@ -129,7 +130,7 @@ function ItemEditor({ item, medicines, change, remove, plan }) {
                     <Dropdown
                         value={item.medicineId}
                         onChange={(medicineId) => change({ medicineId })}
-                        options={medicines.map((m) => ({
+                        options={sortMedicines(medicines).map((m) => ({
                             value: m.id,
                             label: medicineLabel(m),
                         }))}

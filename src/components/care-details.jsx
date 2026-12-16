@@ -17,38 +17,48 @@ export function PrescriptionDetails({ plan }) {
                     </p>
                 </div>
                 <ul className="grid gap-3" aria-label="Prescribed medicines">
-                    {plan.items.map((item) => {
-                        const medicine = medicines.get(item.medicineId);
-                        return (
-                            <li key={item.id} className="rounded-xl border border-line p-3">
-                                <div className="flex items-center gap-3">
-                                    <MedicineIcon color={medicine.color} form={medicine.form} />
-                                    <div>
-                                        <h3>{medicineLabel(medicine)}</h3>
-                                        <p>{medicine.form}</p>
+                    {[...plan.items]
+                        .sort((a, b) =>
+                            medicineLabel(medicines.get(a.medicineId)).localeCompare(
+                                medicineLabel(medicines.get(b.medicineId)),
+                                undefined,
+                                { sensitivity: 'base' },
+                            ),
+                        )
+                        .map((item) => {
+                            const medicine = medicines.get(item.medicineId);
+                            return (
+                                <li key={item.id} className="rounded-xl border border-line p-3">
+                                    <div className="flex items-center gap-3">
+                                        <MedicineIcon color={medicine.color} form={medicine.form} />
+                                        <div>
+                                            <h3>{medicineLabel(medicine)}</h3>
+                                            <p>{medicine.form}</p>
+                                        </div>
                                     </div>
-                                </div>
-                                <p className="mt-2 text-sm">
-                                    {item.weekday == null ? 'Every day' : 'Every ' + weekdays[item.weekday]}
-                                    {(item.start || item.end) &&
-                                        ` · ${formatDate(item.start || plan.start)} – ${formatDate(item.end || plan.end)}`}
-                                </p>
-                                <dl className="mt-2 grid gap-1">
-                                    {slots
-                                        .filter((slot) => item.amounts[slot] > 0)
-                                        .map((slot) => (
-                                            <div key={slot} className="grid grid-cols-[5rem_1fr] gap-2">
-                                                <dt className="capitalize text-muted">{slot}</dt>
-                                                <dd>
-                                                    {quantityLabel(item.amounts[slot], medicine.form)}
-                                                    <DoseInstruction note={item.notes[slot]} />
-                                                </dd>
-                                            </div>
-                                        ))}
-                                </dl>
-                            </li>
-                        );
-                    })}
+                                    <p className="mt-2 text-sm">
+                                        {item.weekday == null
+                                            ? 'Every day'
+                                            : 'Every ' + weekdays[item.weekday]}
+                                        {(item.start || item.end) &&
+                                            ` · ${formatDate(item.start || plan.start)} – ${formatDate(item.end || plan.end)}`}
+                                    </p>
+                                    <dl className="mt-2 grid gap-1">
+                                        {slots
+                                            .filter((slot) => item.amounts[slot] > 0)
+                                            .map((slot) => (
+                                                <div key={slot} className="grid grid-cols-[5rem_1fr] gap-2">
+                                                    <dt className="capitalize text-muted">{slot}</dt>
+                                                    <dd>
+                                                        {quantityLabel(item.amounts[slot], medicine.form)}
+                                                        <DoseInstruction note={item.notes[slot]} />
+                                                    </dd>
+                                                </div>
+                                            ))}
+                                    </dl>
+                                </li>
+                            );
+                        })}
                 </ul>
             </div>
         </Modal>

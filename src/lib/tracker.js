@@ -21,14 +21,13 @@ export function medicineLabel({ name, strength }) {
     const dose = strength?.trim().replace(/(\d)\s+(?=(?:mg|g|mcg|[µμ]g|iu|ml|mmol|meq)\b|%)/gi, '$1');
     if (!dose) return name;
 
-    // Older names can include the same strength already, as in "Medrol 16".
-    const suffix = name.trim().match(/^(.+?)\s+\(?(\d[\d.,]*)(?:\s*([a-zµμ%]+))?\)?$/i);
-    const matchesDose =
-        suffix &&
-        (suffix[3]
-            ? (suffix[2] + suffix[3]).toLowerCase() === dose.toLowerCase()
-            : suffix[2] === dose.match(/^[\d.,]+(?=[a-zµμ%]+$)/i)?.[0]);
-    return `${matchesDose ? suffix[1] : name.trim()} (${dose})`;
+    return `${name.trim()} (${dose})`;
+}
+
+export function sortMedicines(medicines) {
+    return [...medicines].sort((a, b) =>
+        medicineLabel(a).localeCompare(medicineLabel(b), undefined, { sensitivity: 'base' }),
+    );
 }
 
 export function doseStep(form) {
@@ -70,7 +69,11 @@ export function scheduleFor(state, date) {
             }
         }
     }
-    return doses;
+    return doses.sort((a, b) =>
+        medicineLabel(a.medicine).localeCompare(medicineLabel(b.medicine), undefined, {
+            sensitivity: 'base',
+        }),
+    );
 }
 
 export function quantityLabel(amount, form) {

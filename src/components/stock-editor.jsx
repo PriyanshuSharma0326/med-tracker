@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTracker } from '../context/tracker-context';
 import { adjustStock, remainingUnits } from '../lib/expenses';
-import { doseStep, medicineLabel, quantityLabel, validQuantity } from '../lib/tracker';
+import { doseStep, medicineLabel, quantityLabel, sortMedicines, validQuantity } from '../lib/tracker';
 import Dropdown from './dropdown';
 import { Field } from './medicine-form';
 import { Modal } from './ui';
@@ -31,7 +31,10 @@ export default function StockEditor({ close }) {
                     <Dropdown
                         value={id}
                         placeholder="Select medicine"
-                        options={state.medicines.map((m) => ({ value: m.id, label: medicineLabel(m) }))}
+                        options={sortMedicines(state.medicines).map((m) => ({
+                            value: m.id,
+                            label: medicineLabel(m),
+                        }))}
                         onChange={(value) => {
                             setId(value);
                             setCount('');
