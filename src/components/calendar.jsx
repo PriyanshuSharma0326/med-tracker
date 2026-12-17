@@ -77,7 +77,7 @@ export default function Calendar({ large = false, onSelect }) {
                         >
                             {localDate(key).getDate()}
                             <span className="absolute bottom-0.5 inset-x-0 flex justify-center gap-0.5 dots">
-                                {scheduled && <i />}
+                                {scheduled && <i className={key === today ? 'today' : ''} />}
                                 {visit && <i className="amber" />}
                             </span>
                         </button>
@@ -85,6 +85,10 @@ export default function Calendar({ large = false, onSelect }) {
                 })}
             </div>
             <div className="flex items-center gap-[15px] pt-[13px] mt-3 border-t border-t-line text-[10px] text-muted legend">
+                <span>
+                    <i className="today" />
+                    Today
+                </span>
                 <span>
                     <i />
                     Scheduled

@@ -60,6 +60,22 @@
 .expense-pie [tabindex]:focus {
     @apply stroke-19;
 }
+.expense-pie [role='button'] {
+    outline: none;
+    transition:
+        opacity 140ms ease,
+        stroke-width 140ms ease,
+        filter 140ms ease;
+}
+.expense-pie [role='button']:focus-visible {
+    filter: drop-shadow(0 0 2px var(--accent));
+}
+.expense-pie:has(.selected-slice) [role='button']:not(.selected-slice) {
+    opacity: 0.55;
+}
+.expense-pie .selected-slice {
+    filter: drop-shadow(0 0 3px var(--accent));
+}
 .expense-row + .expense-row {
     @apply border-t border-t-line;
 }

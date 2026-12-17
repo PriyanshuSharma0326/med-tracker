@@ -37,11 +37,30 @@ export default function Settings() {
     const navigate = useNavigate();
     const profile = state.profile;
     const bmi = calculateBmi(profile?.heightCm, profile?.weightKg);
+    const bmiCategory = bmi
+        ? Number(bmi) < 18.5
+            ? 'Underweight'
+            : Number(bmi) < 25
+              ? 'Normal'
+              : Number(bmi) < 30
+                ? 'Overweight'
+                : 'Obesity'
+        : null;
     const measurements = [
         ['Age', profile?.age != null && profile.age + ' years'],
         ['Height', profile?.heightCm && profile.heightCm + ' cm'],
         ['Weight', profile?.weightKg && profile.weightKg + ' kg'],
-        ['BMI', bmi],
+        [
+            'BMI',
+            bmi && (
+                <>
+                    {bmi}{' '}
+                    <span className={'bmi-category bmi-category-' + bmiCategory.toLowerCase()}>
+                        ({bmiCategory})
+                    </span>{' '}
+                </>
+            ),
+        ],
     ].filter(([, value]) => value);
     const [backup, setBackup] = useState(null);
     const input = useRef(null);

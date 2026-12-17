@@ -1,7 +1,18 @@
 import DateField from '../components/date-field';
 import { Fragment, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Download, Hospital, Pencil, Pill, Plus, Search, Wallet } from 'lucide-react';
+import {
+    Banknote,
+    Download,
+    Hospital,
+    Pencil,
+    Pill,
+    Plus,
+    ScanLine,
+    Search,
+    TestTube,
+    Wallet,
+} from 'lucide-react';
 import SummaryBanner from '../components/summary-banner';
 import { useTracker } from '../context/tracker-context';
 import { dateKey, formatDate, validDate } from '../lib/dates';
@@ -161,6 +172,14 @@ const expenseTypes = [
     { value: 'Medicines', label: 'Medicine purchase' },
     ...hospitalTypes.map((value) => ({ value, label: 'Hospital · ' + value })),
 ];
+const expenseColors = { Visit: 'sky', Test: 'rose', Scan: 'slate', Miscellaneous: 'lilac' };
+
+function ExpenseIcon({ expense }) {
+    if (expense.kind === 'medicine') return <Pill size={19} />;
+    const icons = { Visit: Hospital, Test: TestTube, Scan: ScanLine, Miscellaneous: Banknote };
+    const Icon = icons[expense.subtype] || Hospital;
+    return <Icon size={19} />;
+}
 
 function ExpenseHistory({ report, range, onEdit }) {
     const { state, toast } = useTracker();
@@ -250,14 +269,10 @@ function ExpenseHistory({ report, range, onEdit }) {
                                 <span
                                     className={
                                         'inline-flex items-center justify-center shrink-0 rounded-[10px] w-9 h-9 ' +
-                                        (expense.kind === 'medicine' ? 'sage' : 'peach')
+                                        (expense.kind === 'medicine' ? 'sage' : expenseColors[expense.subtype])
                                     }
                                 >
-                                    {expense.kind === 'medicine' ? (
-                                        <Pill size={19} />
-                                    ) : (
-                                        <Hospital size={19} />
-                                    )}
+                                    <ExpenseIcon expense={expense} />
                                 </span>
                                 <span className="grid gap-[3px] min-w-0 wrap-anywhere">
                                     <strong>

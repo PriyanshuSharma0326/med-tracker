@@ -1,5 +1,5 @@
 import DateField from '../components/date-field';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
     Activity,
@@ -10,6 +10,7 @@ import {
     Clock3,
     ListChecks,
     Plus,
+    Quote,
 } from 'lucide-react';
 import { useTracker } from '../context/tracker-context';
 import { dateKey, daysBetween, formatDate, formatTime, offsetDay } from '../lib/dates';
@@ -63,10 +64,55 @@ function Progress({ total, taken }) {
     );
 }
 
+const encouragementQuotes = [
+    'Small steps, taken consistently, can make a real difference.',
+    'Your health journey is built one dose and one day at a time.',
+    'Showing up for your routine is a quiet win. Keep going.',
+    'Every reminder is a chance to choose care for yourself.',
+    'Progress does not have to be perfect. Just take the next step.',
+    'Taking care of yourself today is an investment in tomorrow.',
+    'You deserve the care you give yourself. Keep your routine going.',
+];
+
+function DailyEncouragement() {
+    const [today, setToday] = useState(dateKey);
+    useEffect(() => {
+        const now = new Date();
+        const midnight = new Date(now);
+        midnight.setHours(24, 0, 0, 0);
+        const timer = window.setTimeout(
+            () => setToday(dateKey()),
+            midnight.getTime() - now.getTime() + 50,
+        );
+        return () => window.clearTimeout(timer);
+    }, [today]);
+
+    const day = Math.floor(new Date(today + 'T00:00:00').getTime() / 86400000);
+    const quoteIndex = ((day % encouragementQuotes.length) + encouragementQuotes.length) %
+        encouragementQuotes.length;
+    const quote = encouragementQuotes[quoteIndex];
+
+    return (
+        <aside className="flex items-center gap-3 mt-4 p-4 card phone:p-3.5" aria-live="polite">
+            <span className="grid place-items-center size-9 shrink-0 rounded-full bg-soft text-accent">
+                <Quote size={17} aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted">
+                    A little reminder
+                </p>
+                <blockquote className="mt-0.5 font-semibold">{quote}</blockquote>
+            </div>
+        </aside>
+    );
+}
+
 function Schedule({ doses }) {
     const { state, date, setDate, mark, open } = useTracker();
     const [filter, setFilter] = useState('all');
+    const [expandedSlots, setExpandedSlots] = useState({});
     const future = date > dateKey();
+    useEffect(() => setExpandedSlots({}), [date]);
     return (
         <section className="mt-[27px] phone:mt-5.5">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 schedule-heading">
@@ -106,6 +152,7 @@ function Schedule({ doses }) {
                 .map((slot) => {
                     const rows = doses.filter((row) => row.slot === slot);
                     if (!rows.length) return null;
+                    const visibleRows = expandedSlots[slot] ? rows : rows.slice(0, 3);
                     const Icon = slotIcons[slot];
                     const available = rows.filter((row) => row.validDose || row.taken);
                     const all = available.length > 0 && available.every((row) => row.taken);
@@ -141,42 +188,59 @@ function Schedule({ doses }) {
                                     {all ? 'Undo all' : 'Mark all'}
                                 </button>
                             </header>
-                            {rows.map(({ key, medicine, quantity, note, taken, validDose }) => (
+                            {visibleRows.map(
+                                ({ key, medicine, quantity, note, taken, validDose }) => (
+                                    <button
+                                        className={
+                                            'flex items-center text-left w-full gap-[13px] py-3.5 px-[19px] border-b border-b-line min-h-17.5 last:border-b-0 hover:bg-subtle phone:py-3 phone:px-[15px]' +
+                                            (taken ? ' taken' : '')
+                                        }
+                                        key={key}
+                                        disabled={future || (!validDose && !taken)}
+                                        onClick={() => mark([key], !taken)}
+                                        aria-pressed={!!taken}
+                                        aria-label={
+                                            (taken ? 'Undo ' : 'Mark taken ') +
+                                            medicineLabel(medicine) +
+                                            ', ' +
+                                            slot
+                                        }
+                                    >
+                                        <MedicineIcon color={medicine.color} form={medicine.form} />
+                                        <span className="min-w-0 dose-info">
+                                            <strong className="font-display block text-[14px] tracking-[-0.025em] font-[780] small-phone:text-[13px]">
+                                                {medicineLabel(medicine)}
+                                            </strong>
+                                            <span className="block text-muted text-[12px] mt-[3px]">
+                                                {quantityLabel(quantity, medicine.form)}
+                                                {!validDose &&
+                                                    ' · Review the dose quantity in Prescriptions'}
+                                                <DoseInstruction note={note} />
+                                            </span>
+                                        </span>
+                                        <span
+                                            className="grid place-items-center shrink-0 w-5.5 h-5.5 ml-auto border-[1.5px] border-line rounded-full dose-check"
+                                            title={taken || 'Mark taken'}
+                                        >
+                                            {taken && <Check size={14} />}
+                                        </span>
+                                    </button>
+                                ),
+                            )}
+                            {rows.length > 3 && (
                                 <button
-                                    className={
-                                        'flex items-center text-left w-full gap-[13px] py-3.5 px-[19px] border-b border-b-line min-h-17.5 last:border-b-0 hover:bg-subtle phone:py-3 phone:px-[15px]' +
-                                        (taken ? ' taken' : '')
-                                    }
-                                    key={key}
-                                    disabled={future || (!validDose && !taken)}
-                                    onClick={() => mark([key], !taken)}
-                                    aria-pressed={!!taken}
-                                    aria-label={
-                                        (taken ? 'Undo ' : 'Mark taken ') +
-                                        medicineLabel(medicine) +
-                                        ', ' +
-                                        slot
+                                    className="w-full py-3 border-t border-line text-sm font-semibold text-accent hover:bg-subtle"
+                                    aria-expanded={!!expandedSlots[slot]}
+                                    onClick={() =>
+                                        setExpandedSlots((current) => ({
+                                            ...current,
+                                            [slot]: !current[slot],
+                                        }))
                                     }
                                 >
-                                    <MedicineIcon color={medicine.color} form={medicine.form} />
-                                    <span className="min-w-0 dose-info">
-                                        <strong className="font-display block text-[14px] tracking-[-0.025em] font-[780] small-phone:text-[13px]">
-                                            {medicineLabel(medicine)}
-                                        </strong>
-                                        <span className="block text-muted text-[12px] mt-[3px]">
-                                            {quantityLabel(quantity, medicine.form)}
-                                            {!validDose && ' · Review the dose quantity in Prescriptions'}
-                                            <DoseInstruction note={note} />
-                                        </span>
-                                    </span>
-                                    <span
-                                        className="grid place-items-center shrink-0 w-5.5 h-5.5 ml-auto border-[1.5px] border-line rounded-full dose-check"
-                                        title={taken || 'Mark taken'}
-                                    >
-                                        {taken && <Check size={14} />}
-                                    </span>
+                                    {expandedSlots[slot] ? 'View less' : 'View more'}
                                 </button>
-                            ))}
+                            )}
                         </article>
                     );
                 })}
@@ -279,6 +343,7 @@ export default function Overview() {
             <div className="grid grid-cols-[minmax(0,1fr)_minmax(255px,30%)] items-start gap-5.5 compact-layout:grid-cols-[minmax(0,1fr)_248px] compact-layout:gap-[15px] phone:grid-cols-1">
                 <div className="min-w-0">
                     <Progress total={doses.length} taken={doses.filter((d) => d.taken).length} />
+                    <DailyEncouragement />
                     <Schedule doses={doses} />
                 </div>
                 <aside className="min-w-0 grid gap-[17px] phone:grid-cols-[repeat(auto-fit,minmax(min(100%,245px),1fr))] phone:items-start">

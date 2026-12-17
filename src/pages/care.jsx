@@ -24,16 +24,28 @@ export function Medicines() {
     const { state, open } = useTracker();
     const [search, setSearch] = useState('');
     const [form, setForm] = useState('All forms');
+    const [stockFilter, setStockFilter] = useState('All');
     const [adjusting, setAdjusting] = useState(false);
     const counts = remainingUnits(state);
     const matches = sortMedicines(
         state.medicines.filter(
-            (m) =>
-                (form === 'All forms' || m.form === form) &&
-                [m.name, m.strength, m.form, medicineLabel(m)]
-                    .join(' ')
-                    .toLowerCase()
-                    .includes(search.trim().toLowerCase()),
+            (m) => {
+                const count = counts.get(m.id) ?? 0;
+                const matchesStock =
+                    stockFilter === 'All' ||
+                    (stockFilter === 'In stock' && count > 0) ||
+                    (stockFilter === 'Low stock' && count >= 1 && count <= 5) ||
+                    (stockFilter === 'Out of stock' && count === 0);
+
+                return (
+                    (form === 'All forms' || m.form === form) &&
+                    matchesStock &&
+                    [m.name, m.strength, m.form, medicineLabel(m)]
+                        .join(' ')
+                        .toLowerCase()
+                        .includes(search.trim().toLowerCase())
+                );
+            },
         ),
     );
     return (
@@ -67,25 +79,43 @@ export function Medicines() {
                     onChange={(e) => setSearch(e.target.value)}
                 />
             </label>
-            <label className="field max-w-[380px] mb-5">
-                <span>Filter by form</span>
-                <Dropdown
-                    value={form}
-                    onChange={setForm}
-                    label="Filter by form"
-                    options={[
-                        'All forms',
-                        ...[...new Set(state.medicines.map((medicine) => medicine.form))].sort(),
-                    ]}
-                />
-            </label>
+            <div className="flex flex-wrap gap-4 mb-5">
+                <label className="field w-full max-w-[380px]">
+                    <span>Filter by form</span>
+                    <Dropdown
+                        value={form}
+                        onChange={setForm}
+                        label="Filter by form"
+                        options={[
+                            'All forms',
+                            ...[...new Set(state.medicines.map((medicine) => medicine.form))].sort(),
+                        ]}
+                    />
+                </label>
+                <label className="field w-full max-w-[380px]">
+                    <span>Filter by stock</span>
+                    <Dropdown
+                        value={stockFilter}
+                        onChange={setStockFilter}
+                        label="Filter by stock"
+                        options={['All', 'In stock', 'Low stock', 'Out of stock']}
+                    />
+                </label>
+            </div>
+            <p className="text-muted text-sm mb-3" aria-live="polite">
+                {matches.length} {matches.length === 1 ? 'medicine' : 'medicines'} shown
+            </p>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-4 items-start">
                 {matches.map((m) => (
                     <article
                         key={m.id}
                         className={
                             'hover:bg-subtle flex items-center gap-3 text-left p-[17px] card library-item' +
-                            (counts.get(m.id) > 0 ? '' : ' out-of-stock')
+                            (counts.get(m.id) > 0
+                                ? counts.get(m.id) <= 5
+                                    ? ' low-stock'
+                                    : ''
+                                : ' out-of-stock')
                         }
                     >
                         <MedicineIcon color={m.color} form={m.form} />
@@ -118,7 +148,7 @@ export function Medicines() {
             {!matches.length && (
                 <Empty>
                     {state.medicines.length
-                        ? 'No medicines match your search.'
+                        ? 'No medicines match your search and filters.'
                         : 'Your cabinet is empty. Add your first medicine to start tracking.'}
                 </Empty>
             )}

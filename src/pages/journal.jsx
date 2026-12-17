@@ -8,15 +8,9 @@ import { PageHeading, Stepper } from '../components/ui';
 import { dateKey, formatDate, offsetDay, validDate } from '../lib/dates';
 import { periodRange, shiftPeriod } from '../lib/expenses';
 
-const scales = {
-    pain: ['None or minimal', 'Mild', 'Moderate', 'Severe', 'Very severe'],
-    balance: ['Very unsteady', 'Unsteady', 'Fair', 'Steady', 'Very steady'],
-    energy: ['Very low', 'Low', 'Moderate', 'High', 'Very high'],
-};
 const generalScale = ['Very low', 'Low', 'Moderate', 'High', 'Very high'];
+const scales = { pain: generalScale, balance: generalScale, energy: generalScale };
 const metricName = (log, field) => log.metricNames?.[field] ?? field;
-const scaleFor = (log, field) =>
-    metricName(log, field).toLowerCase() === field ? scales[field] : generalScale;
 const blank = {
     pain: 0,
     balance: 0,
@@ -44,8 +38,7 @@ function CheckIn({ date }) {
                     </button>
                 </div>
                 <dl className="grid grid-cols-[repeat(auto-fit,minmax(115px,1fr))] gap-3 phone:grid-cols-1 phone:gap-2">
-                    {Object.keys(scales).map((field) => {
-                        const descriptions = scaleFor(saved, field);
+                    {Object.entries(scales).map(([field, descriptions]) => {
                         return (
                             <div
                                 key={field}
@@ -103,14 +96,13 @@ function CheckIn({ date }) {
             }}
         >
             <h2>Daily check-in</h2>
-            {Object.keys(scales).map((field) => {
-                const descriptions = scaleFor(log, field);
+            {Object.entries(scales).map(([field, descriptions]) => {
                 return (
-                    <fieldset key={field}>
-                        <legend>
+                    <fieldset key={field} className="min-w-0">
+                        <legend className="phone:w-full">
                             <input
                                 aria-label={`Check-in score name ${field}`}
-                                className="max-w-48"
+                                className="w-[280px] max-w-full phone:w-full"
                                 value={metricName(log, field)}
                                 onChange={(event) =>
                                     setLog({
@@ -121,12 +113,12 @@ function CheckIn({ date }) {
                                 placeholder={`Name this score (e.g. ${field})`}
                             />
                         </legend>
-                        <div className="grid grid-cols-5 gap-1 max-w-[460px] mt-2 ratings">
+                        <div className="grid grid-cols-5 gap-1 max-w-[460px] mt-2 ratings phone:grid-cols-6 phone:gap-2">
                             {descriptions.map((description, index) => {
                                 const n = index + 1;
                                 return (
                                     <button
-                                        className="border border-line rounded-lg flex flex-col items-center gap-[3px] py-1.5 px-0.5"
+                                        className={`border border-line rounded-lg flex flex-col items-center gap-[3px] py-1.5 px-0.5 phone:col-span-2 ${index === 3 ? 'phone:col-start-2' : ''} ${index === 4 ? 'phone:col-start-4' : ''}`}
                                         type="button"
                                         key={n}
                                         aria-label={field + ' ' + n + ' of 5, ' + description}

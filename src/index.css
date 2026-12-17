@@ -53,6 +53,8 @@
     --highlight: color-mix(in srgb, var(--app-color) 30%, white);
     color-scheme: light;
     --stock-alert: #a42638;
+    --stock-warning: #ca8a04;
+    --stock-warning-text: #a16207;
 }
 :root[data-theme='dark'] {
     --canvas: color-mix(in srgb, var(--app-color) 9%, #131617);
@@ -65,6 +67,32 @@
     --subtle: color-mix(in srgb, var(--app-color) 16%, #292b2d);
     color-scheme: dark;
     --stock-alert: #ffabb5;
+    --stock-warning: #facc15;
+    --stock-warning-text: #fde047;
+}
+.bmi-category-underweight {
+    color: #b45309;
+}
+.bmi-category-normal {
+    color: #15803d;
+}
+.bmi-category-overweight {
+    color: #a16207;
+}
+.bmi-category-obesity {
+    color: #b91c1c;
+}
+:root[data-theme='dark'] .bmi-category-underweight {
+    color: #fdba74;
+}
+:root[data-theme='dark'] .bmi-category-normal {
+    color: #86efac;
+}
+:root[data-theme='dark'] .bmi-category-overweight {
+    color: #facc15;
+}
+:root[data-theme='dark'] .bmi-category-obesity {
+    color: #fca5a5;
 }
 @layer base {
     * {
@@ -374,6 +402,12 @@
 .selected .dots i {
     @apply bg-highlight;
 }
+.day.is-today .dots i.today {
+    @apply bg-[#2f9e44];
+}
+.legend i.today {
+    @apply bg-[#2f9e44];
+}
 .legend span {
     @apply flex items-center gap-1.5;
 }
@@ -597,6 +631,13 @@ i.amber {
 .out-of-stock strong,
 .out-of-stock .stock-count {
     color: var(--stock-alert);
+}
+.library-item.low-stock {
+    border-color: var(--stock-warning);
+}
+.low-stock strong,
+.low-stock .stock-count {
+    color: var(--stock-warning-text);
 }
 .modal::-webkit-scrollbar,
 .modal *::-webkit-scrollbar,
