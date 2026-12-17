@@ -14,7 +14,7 @@ const scales = {
     energy: ['Very low', 'Low', 'Moderate', 'High', 'Very high'],
 };
 const generalScale = ['Very low', 'Low', 'Moderate', 'High', 'Very high'];
-const metricName = (log, field) => log.metricNames?.[field] || field;
+const metricName = (log, field) => log.metricNames?.[field] ?? field;
 const scaleFor = (log, field) =>
     metricName(log, field).toLowerCase() === field ? scales[field] : generalScale;
 const blank = {
